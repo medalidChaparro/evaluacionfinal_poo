@@ -2,7 +2,8 @@ package vallegrade.edu.pe.controller;
 
 import vallegrade.edu.pe.model.Producto;
 import vallegrade.edu.pe.view.FrmProducto;
-import vallegrade.edu.pe.dao.ProductoDAO;
+import vallegrade.edu.pe.model.ProductoDAO;
+import vallegrade.edu.pe.service.ReporteService;
 
 import javax.swing.*;
 import java.awt.event.ActionEvent;
@@ -13,10 +14,12 @@ public class ProductoController implements ActionListener {
 
     private FrmProducto vista;
     private ProductoDAO dao;
+    private ReporteService reporteService;
 
     public ProductoController(FrmProducto vista) {
         this.vista = vista;
         this.dao = new ProductoDAO();
+        this.reporteService = new ReporteService();
 
         // Registrar listeners de botones
         this.vista.btnAgregar.addActionListener(this);
@@ -24,6 +27,11 @@ public class ProductoController implements ActionListener {
         this.vista.btnActualizar.addActionListener(this);
         this.vista.btnEliminar.addActionListener(this);
         this.vista.btnLimpiar.addActionListener(this);
+
+        // Registrar listeners de botones de reportes
+        this.vista.btnGenerarPDF.addActionListener(this);
+        this.vista.btnGenerarDOC.addActionListener(this);
+        this.vista.btnGenerarExcel.addActionListener(this);
 
         // Mostrar productos al iniciar
         listarProductos();
@@ -43,6 +51,12 @@ public class ProductoController implements ActionListener {
             eliminarProducto();
         } else if (src == vista.btnLimpiar) {
             vista.limpiarCampos();
+        } else if (src == vista.btnGenerarPDF) {
+            generarReportePDF();
+        } else if (src == vista.btnGenerarDOC) {
+            generarReporteDOC();
+        } else if (src == vista.btnGenerarExcel) {
+            generarReporteExcel();
         }
     }
 
@@ -114,8 +128,6 @@ public class ProductoController implements ActionListener {
         }
     }
 
-
-
     private void eliminarProducto() {
         int id = vista.obtenerIdSeleccionado();
         if (id == -1) {
@@ -133,6 +145,65 @@ public class ProductoController implements ActionListener {
             } else {
                 vista.mostrarError("❌ Error al eliminar producto");
             }
+        }
+    }
+
+    // ======================= MÉTODOS DE REPORTES =========================
+
+    private void generarReportePDF() {
+        try {
+            List<Producto> productos = dao.listar();
+            if (productos.isEmpty()) {
+                vista.mostrarError("⚠️ No hay productos para generar el reporte");
+                return;
+            }
+
+            boolean ok = reporteService.generarReportePDF(productos);
+            if (ok) {
+                vista.mostrarMensaje("✅ Reporte PDF generado exitosamente");
+            } else {
+                vista.mostrarError("❌ Error al generar el reporte PDF");
+            }
+        } catch (Exception ex) {
+            vista.mostrarError("❌ Error al generar PDF: " + ex.getMessage());
+        }
+    }
+
+    private void generarReporteDOC() {
+        try {
+            List<Producto> productos = dao.listar();
+            if (productos.isEmpty()) {
+                vista.mostrarError("⚠️ No hay productos para generar el reporte");
+                return;
+            }
+
+            boolean ok = reporteService.generarReporteDOC(productos);
+            if (ok) {
+                vista.mostrarMensaje("✅ Reporte DOC generado exitosamente");
+            } else {
+                vista.mostrarError("❌ Error al generar el reporte DOC");
+            }
+        } catch (Exception ex) {
+            vista.mostrarError("❌ Error al generar DOC: " + ex.getMessage());
+        }
+    }
+
+    private void generarReporteExcel() {
+        try {
+            List<Producto> productos = dao.listar();
+            if (productos.isEmpty()) {
+                vista.mostrarError("⚠️ No hay productos para generar el reporte");
+                return;
+            }
+
+            boolean ok = reporteService.generarReporteExcel(productos);
+            if (ok) {
+                vista.mostrarMensaje("✅ Reporte Excel generado exitosamente");
+            } else {
+                vista.mostrarError("❌ Error al generar el reporte Excel");
+            }
+        } catch (Exception ex) {
+            vista.mostrarError("❌ Error al generar Excel: " + ex.getMessage());
         }
     }
 }

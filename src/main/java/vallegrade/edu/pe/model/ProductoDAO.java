@@ -1,4 +1,4 @@
-package vallegrade.edu.pe.dao;
+package vallegrade.edu.pe.model;
 
 import vallegrade.edu.pe.model.Producto;
 import vallegrade.edu.pe.database.ConexionBD;
