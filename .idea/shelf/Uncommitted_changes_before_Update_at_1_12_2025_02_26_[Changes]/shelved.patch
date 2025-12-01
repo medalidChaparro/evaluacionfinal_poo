@@ -1,0 +1,2036 @@
+Index: src/main/java/vallegrade/edu/pe/AppLauncher.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package vallegrade.edu.pe;\r\n\r\n\r\nimport vallegrade.edu.pe.view.FrmProducto;\r\n\r\npublic class AppLauncher {\r\n    public static void main(String[] args) {\r\n        javax.swing.SwingUtilities.invokeLater(() -> {\r\n            new FrmProducto().setVisible(true);\r\n        });\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/AppLauncher.java b/src/main/java/vallegrade/edu/pe/AppLauncher.java
+--- a/src/main/java/vallegrade/edu/pe/AppLauncher.java	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/src/main/java/vallegrade/edu/pe/AppLauncher.java	(date 1764546290000)
+@@ -1,12 +1,12 @@
+ package vallegrade.edu.pe;
+ 
+-
+-import vallegrade.edu.pe.view.FrmProducto;
++import vallegrade.edu.pe.view.LoginView;
+ 
+ public class AppLauncher {
+     public static void main(String[] args) {
+         javax.swing.SwingUtilities.invokeLater(() -> {
+-            new FrmProducto().setVisible(true);
++            LoginView loginView = new LoginView();
++            loginView.setVisible(true);
+         });
+     }
+-}
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/service/ProductoService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package vallegrade.edu.pe.service;\r\n\r\nimport vallegrade.edu.pe.model.Producto;\r\nimport vallegrade.edu.pe.dao.ProductoDAO;  // ✅ Paquete corregido\r\n\r\nimport java.util.List;\r\n\r\npublic class ProductoService {\r\n    private ProductoDAO dao = new ProductoDAO();\r\n\r\n    public List<Producto> obtenerProductos() {\r\n        return dao.listar();\r\n    }\r\n\r\n    public boolean agregarProducto(Producto p) {\r\n        return dao.agregar(p);\r\n    }\r\n\r\n    public boolean actualizarProducto(Producto p) {\r\n        return dao.actualizar(p);\r\n    }\r\n\r\n    public boolean eliminarProducto(int id) {\r\n        return dao.eliminar(id);\r\n    }\r\n\r\n    public Producto buscarProductoPorId(int id) {\r\n        return dao.buscarPorId(id);\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/service/ProductoService.java b/src/main/java/vallegrade/edu/pe/service/ProductoService.java
+--- a/src/main/java/vallegrade/edu/pe/service/ProductoService.java	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/src/main/java/vallegrade/edu/pe/service/ProductoService.java	(date 1763846598000)
+@@ -1,7 +1,7 @@
+ package vallegrade.edu.pe.service;
+ 
+ import vallegrade.edu.pe.model.Producto;
+-import vallegrade.edu.pe.dao.ProductoDAO;  // ✅ Paquete corregido
++import vallegrade.edu.pe.model.ProductoDAO;
+ 
+ import java.util.List;
+ 
+Index: src/main/java/vallegrade/edu/pe/database/ConexionBD.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package vallegrade.edu.pe.database;\r\n\r\nimport java.sql.Connection;\r\nimport java.sql.DriverManager;\r\nimport java.sql.SQLException;\r\n\r\nimport java.sql.Connection;\r\nimport java.sql.DriverManager;\r\n\r\npublic class ConexionBD {\r\n\r\n    private static final String URL = \"jdbc:mysql://localhost:3306/tienda\";\r\n    private static final String USER =  \"root\";\r\n    private static final String PASS = \"conca123\";\r\n\r\n    public static Connection getConexion() {\r\n        Connection con = null;\r\n        try {\r\n            con = DriverManager.getConnection(URL, USER, PASS);\r\n            System.out.println(\" Conexión exitosa a la BD\");\r\n        } catch (Exception e) {\r\n            System.out.println(\"Error en la conexión: \" + e.getMessage());\r\n        }\r\n        return con;\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/database/ConexionBD.java b/src/main/java/vallegrade/edu/pe/database/ConexionBD.java
+--- a/src/main/java/vallegrade/edu/pe/database/ConexionBD.java	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/src/main/java/vallegrade/edu/pe/database/ConexionBD.java	(date 1764563517595)
+@@ -4,23 +4,32 @@
+ import java.sql.DriverManager;
+ import java.sql.SQLException;
+ 
+-import java.sql.Connection;
+-import java.sql.DriverManager;
+-
+ public class ConexionBD {
+ 
+-    private static final String URL = "jdbc:mysql://localhost:3306/tienda";
+-    private static final String USER =  "root";
+-    private static final String PASS = "conca123";
++    // URL corregida con parámetros de estabilidad para RDS
++    private static final String URL = "jdbc:mysql://paleesdb.chrtzh6gakul.us-east-1.rds.amazonaws.com/tienda?connectTimeout=20000&socketTimeout=20000&autoReconnect=true";
++    private static final String USER =  "admin";
++    private static final String PASS = "ConcaFlores312007";
+ 
+     public static Connection getConexion() {
+         Connection con = null;
+         try {
++            // Cargar el driver JDBC
++            Class.forName("com.mysql.cj.jdbc.Driver");
++
++            // Establecer la conexión con los nuevos timeouts
+             con = DriverManager.getConnection(URL, USER, PASS);
+-            System.out.println(" Conexión exitosa a la BD");
++
++            // Asegurar que las transacciones se manejen fuera de esta capa si es necesario.
++            // con.setAutoCommit(true); está bien si no usas transacciones complejas.
++
++            System.out.println("✅ Conexión exitosa a: " + URL);
++
+         } catch (Exception e) {
+-            System.out.println("Error en la conexión: " + e.getMessage());
++            // En caso de fallo de red o credenciales
++            System.err.println("❌ Error de conexión: " + e.getMessage());
++            e.printStackTrace();
+         }
+         return con;
+     }
+-}
++}
+\ No newline at end of file
+Index: .idea/workspace.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"AutoImportSettings\">\r\n    <option name=\"autoReloadType\" value=\"SELECTIVE\" />\r\n  </component>\r\n  <component name=\"ChangeListManager\">\r\n    <list default=\"true\" id=\"1bd3d60e-8511-4c5d-ad7e-bf8d6eeee304\" name=\"Changes\" comment=\"\">\r\n      <change beforePath=\"$PROJECT_DIR$/.idea/workspace.xml\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/.idea/workspace.xml\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/controller/ProductoController.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/controller/ProductoController.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/database/ConexionBD.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/database/ConexionBD.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/Producto.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/Producto.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/service/ProductoService.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/service/ProductoService.java\" afterDir=\"false\" />\r\n      <change beforePath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/view/FrmProducto.java\" beforeDir=\"false\" afterPath=\"$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/view/FrmProducto.java\" afterDir=\"false\" />\r\n    </list>\r\n    <option name=\"SHOW_DIALOG\" value=\"false\" />\r\n    <option name=\"HIGHLIGHT_CONFLICTS\" value=\"true\" />\r\n    <option name=\"HIGHLIGHT_NON_ACTIVE_CHANGELIST\" value=\"false\" />\r\n    <option name=\"LAST_RESOLUTION\" value=\"IGNORE\" />\r\n  </component>\r\n  <component name=\"FileTemplateManagerImpl\">\r\n    <option name=\"RECENT_TEMPLATES\">\r\n      <list>\r\n        <option value=\"Class\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"Git.Settings\">\r\n    <option name=\"RECENT_GIT_ROOT_PATH\" value=\"$PROJECT_DIR$\" />\r\n  </component>\r\n  <component name=\"ProjectColorInfo\">{\r\n  &quot;associatedIndex&quot;: 4\r\n}</component>\r\n  <component name=\"ProjectId\" id=\"33R4dcIB3BzHcb8C68IltMyZdA8\" />\r\n  <component name=\"ProjectViewState\">\r\n    <option name=\"hideEmptyMiddlePackages\" value=\"true\" />\r\n    <option name=\"showLibraryContents\" value=\"true\" />\r\n  </component>\r\n  <component name=\"PropertiesComponent\"><![CDATA[{\r\n  \"keyToString\": {\r\n    \"Application.AppLauncher.executor\": \"Run\",\r\n    \"Application.FrmProducto.executor\": \"Run\",\r\n    \"RunOnceActivity.ShowReadmeOnStart\": \"true\",\r\n    \"RunOnceActivity.git.unshallow\": \"true\",\r\n    \"git-widget-placeholder\": \"main\",\r\n    \"junie.onboarding.icon.badge.shown\": \"true\",\r\n    \"kotlin-language-version-configured\": \"true\",\r\n    \"last_opened_file_path\": \"C:/Users/MATHEW/Desktop/POO/crudTienda_conca\",\r\n    \"node.js.detected.package.eslint\": \"true\",\r\n    \"node.js.detected.package.tslint\": \"true\",\r\n    \"node.js.selected.package.eslint\": \"(autodetect)\",\r\n    \"node.js.selected.package.tslint\": \"(autodetect)\",\r\n    \"nodejs_package_manager_path\": \"npm\",\r\n    \"settings.editor.selected.configurable\": \"org.jetbrains.plugins.github.ui.GithubSettingsConfigurable\",\r\n    \"to.speed.mode.migration.done\": \"true\",\r\n    \"vue.rearranger.settings.migration\": \"true\"\r\n  }\r\n}]]></component>\r\n  <component name=\"RunManager\">\r\n    <configuration default=\"true\" type=\"JetRunConfigurationType\">\r\n      <module name=\"folderStructureMVC\" />\r\n      <method v=\"2\">\r\n        <option name=\"Make\" enabled=\"true\" />\r\n      </method>\r\n    </configuration>\r\n    <configuration default=\"true\" type=\"KotlinStandaloneScriptRunConfigurationType\">\r\n      <module name=\"folderStructureMVC\" />\r\n      <option name=\"filePath\" />\r\n      <method v=\"2\" />\r\n    </configuration>\r\n  </component>\r\n  <component name=\"SpellCheckerSettings\" RuntimeDictionaries=\"0\" Folders=\"0\" CustomDictionaries=\"0\" DefaultDictionary=\"application-level\" UseSingleDictionary=\"true\" transferred=\"true\" />\r\n  <component name=\"TaskManager\">\r\n    <task active=\"true\" id=\"Default\" summary=\"Default task\">\r\n      <changelist id=\"1bd3d60e-8511-4c5d-ad7e-bf8d6eeee304\" name=\"Changes\" comment=\"\" />\r\n      <created>1759266638811</created>\r\n      <option name=\"number\" value=\"Default\" />\r\n      <option name=\"presentableId\" value=\"Default\" />\r\n      <updated>1759266638811</updated>\r\n      <workItem from=\"1759266640803\" duration=\"1772000\" />\r\n      <workItem from=\"1759323823703\" duration=\"2211000\" />\r\n    </task>\r\n    <servers />\r\n  </component>\r\n  <component name=\"TypeScriptGeneratedFilesManager\">\r\n    <option name=\"version\" value=\"3\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/workspace.xml b/.idea/workspace.xml
+--- a/.idea/workspace.xml	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/.idea/workspace.xml	(date 1764573959009)
+@@ -5,10 +5,21 @@
+   </component>
+   <component name="ChangeListManager">
+     <list default="true" id="1bd3d60e-8511-4c5d-ad7e-bf8d6eeee304" name="Changes" comment="">
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/controller/CompraController.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/Compra.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/CompraDAO.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/service/CompraService.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/service/ReporteService.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/view/FrmCompra.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/view/LoginView.java" afterDir="false" />
++      <change afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/view/MenuPrincipal.java" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
++      <change beforePath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/AppLauncher.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/AppLauncher.java" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/controller/ProductoController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/controller/ProductoController.java" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/database/ConexionBD.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/database/ConexionBD.java" afterDir="false" />
+-      <change beforePath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/Producto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/Producto.java" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/service/ProductoService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/service/ProductoService.java" afterDir="false" />
+       <change beforePath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/view/FrmProducto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/vallegrade/edu/pe/view/FrmProducto.java" afterDir="false" />
+@@ -21,6 +32,7 @@
+   <component name="FileTemplateManagerImpl">
+     <option name="RECENT_TEMPLATES">
+       <list>
++        <option value="Record" />
+         <option value="Class" />
+       </list>
+     </option>
+@@ -28,6 +40,22 @@
+   <component name="Git.Settings">
+     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+   </component>
++  <component name="GitHubPullRequestSearchHistory">{
++  &quot;lastFilter&quot;: {
++    &quot;state&quot;: &quot;OPEN&quot;,
++    &quot;assignee&quot;: &quot;medalidChaparro&quot;
++  }
++}</component>
++  <component name="GithubPullRequestsUISettings"><![CDATA[{
++  "selectedUrlAndAccountId": {
++    "url": "https://github.com/medalidChaparro/evaluaci-nFinal_POO.git",
++    "accountId": "2ef0611c-8e82-41c5-a9de-6137b8710c5c"
++  }
++}]]></component>
++  <component name="KubernetesApiPersistence">{}</component>
++  <component name="KubernetesApiProvider">{
++  &quot;isMigrated&quot;: true
++}</component>
+   <component name="ProjectColorInfo">{
+   &quot;associatedIndex&quot;: 4
+ }</component>
+@@ -36,26 +64,32 @@
+     <option name="hideEmptyMiddlePackages" value="true" />
+     <option name="showLibraryContents" value="true" />
+   </component>
+-  <component name="PropertiesComponent"><![CDATA[{
+-  "keyToString": {
+-    "Application.AppLauncher.executor": "Run",
+-    "Application.FrmProducto.executor": "Run",
+-    "RunOnceActivity.ShowReadmeOnStart": "true",
+-    "RunOnceActivity.git.unshallow": "true",
+-    "git-widget-placeholder": "main",
+-    "junie.onboarding.icon.badge.shown": "true",
+-    "kotlin-language-version-configured": "true",
+-    "last_opened_file_path": "C:/Users/MATHEW/Desktop/POO/crudTienda_conca",
+-    "node.js.detected.package.eslint": "true",
+-    "node.js.detected.package.tslint": "true",
+-    "node.js.selected.package.eslint": "(autodetect)",
+-    "node.js.selected.package.tslint": "(autodetect)",
+-    "nodejs_package_manager_path": "npm",
+-    "settings.editor.selected.configurable": "org.jetbrains.plugins.github.ui.GithubSettingsConfigurable",
+-    "to.speed.mode.migration.done": "true",
+-    "vue.rearranger.settings.migration": "true"
++  <component name="PropertiesComponent">{
++  &quot;keyToString&quot;: {
++    &quot;Application.App.executor&quot;: &quot;Run&quot;,
++    &quot;Application.AppLauncher.executor&quot;: &quot;Run&quot;,
++    &quot;Application.FrmProducto.executor&quot;: &quot;Run&quot;,
++    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
++    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
++    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
++    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
++    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
++    &quot;last_opened_file_path&quot;: &quot;C:/Users/USER/Downloads/proyecto-poo/Proyecto_Team_8&quot;,
++    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
++    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
++    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
++    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
++    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
++    &quot;settings.editor.selected.configurable&quot;: &quot;org.jetbrains.plugins.github.ui.GithubSettingsConfigurable&quot;,
++    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
++    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+   }
+-}]]></component>
++}</component>
++  <component name="RecentsManager">
++    <key name="CreateClassDialog.RecentsKey">
++      <recent name="vallegrade.edu.pe.view" />
++    </key>
++  </component>
+   <component name="RunManager">
+     <configuration default="true" type="JetRunConfigurationType">
+       <module name="folderStructureMVC" />
+@@ -69,6 +103,14 @@
+       <method v="2" />
+     </configuration>
+   </component>
++  <component name="SharedIndexes">
++    <attachedChunks>
++      <set>
++        <option value="bundled-jdk-9823dce3aa75-fbdcb00ec9e3-intellij.indexing.shared.core-IU-251.27812.49" />
++        <option value="bundled-js-predefined-d6986cc7102b-09060db00ec0-JavaScript-IU-251.27812.49" />
++      </set>
++    </attachedChunks>
++  </component>
+   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+   <component name="TaskManager">
+     <task active="true" id="Default" summary="Default task">
+@@ -79,6 +121,8 @@
+       <updated>1759266638811</updated>
+       <workItem from="1759266640803" duration="1772000" />
+       <workItem from="1759323823703" duration="2211000" />
++      <workItem from="1764560323231" duration="5653000" />
++      <workItem from="1764573432842" duration="498000" />
+     </task>
+     <servers />
+   </component>
+Index: .idea/dataSources.local.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"dataSourceStorageLocal\" created-in=\"IU-252.26199.169\">\r\n    <data-source name=\"@localhost\" uuid=\"c3156605-e6b8-4160-8003-c308225a163c\">\r\n      <database-info product=\"\" version=\"\" jdbc-version=\"\" driver-name=\"\" driver-version=\"\" dbms=\"MYSQL\" />\r\n      <schema-mapping />\r\n    </data-source>\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/dataSources.local.xml b/.idea/dataSources.local.xml
+--- a/.idea/dataSources.local.xml	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/.idea/dataSources.local.xml	(date 1764560765436)
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <project version="4">
+-  <component name="dataSourceStorageLocal" created-in="IU-252.26199.169">
++  <component name="dataSourceStorageLocal" created-in="IU-251.27812.49">
+     <data-source name="@localhost" uuid="c3156605-e6b8-4160-8003-c308225a163c">
+       <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="MYSQL" />
+       <schema-mapping />
+Index: .idea/misc.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project version=\"4\">\r\n  <component name=\"ExternalStorageConfigurationManager\" enabled=\"true\" />\r\n  <component name=\"MavenProjectsManager\">\r\n    <option name=\"originalFiles\">\r\n      <list>\r\n        <option value=\"$PROJECT_DIR$/pom.xml\" />\r\n      </list>\r\n    </option>\r\n  </component>\r\n  <component name=\"ProjectRootManager\" version=\"2\" languageLevel=\"JDK_17\" default=\"true\" project-jdk-name=\"17\" project-jdk-type=\"JavaSDK\">\r\n    <output url=\"file://$PROJECT_DIR$/out\" />\r\n  </component>\r\n</project>
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/.idea/misc.xml b/.idea/misc.xml
+--- a/.idea/misc.xml	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/.idea/misc.xml	(date 1764560365663)
+@@ -8,7 +8,7 @@
+       </list>
+     </option>
+   </component>
+-  <component name="ProjectRootManager" version="2" languageLevel="JDK_17" default="true" project-jdk-name="17" project-jdk-type="JavaSDK">
++  <component name="ProjectRootManager" version="2" languageLevel="JDK_17" default="true" project-jdk-name="temurin-17" project-jdk-type="JavaSDK">
+     <output url="file://$PROJECT_DIR$/out" />
+   </component>
+ </project>
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/model/CompraDAO.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/model/CompraDAO.java b/src/main/java/vallegrade/edu/pe/model/CompraDAO.java
+new file mode 100644
+--- /dev/null	(date 1764564016205)
++++ b/src/main/java/vallegrade/edu/pe/model/CompraDAO.java	(date 1764564016205)
+@@ -0,0 +1,171 @@
++package vallegrade.edu.pe.model;
++
++import vallegrade.edu.pe.database.ConexionBD;
++import java.sql.Connection;
++import java.sql.PreparedStatement;
++import java.sql.ResultSet;
++import java.sql.SQLException;
++import java.util.ArrayList;
++import java.util.List;
++
++public class CompraDAO {
++
++    /**
++     * Obtiene una lista de todas las compras (excepto las ANULADAS).
++     */
++    public List<Compra> listarTodas() {
++        List<Compra> lista = new ArrayList<>();
++        // Mostramos solo las compras que NO estén ANULADAS
++        String sql = "SELECT idCompra, serie, numero, idProveedor, fechaCompra, montoTotal, estado FROM COMPRAS WHERE estado <> 'ANULADO'";
++
++        Connection conexion = null;
++        PreparedStatement ps = null;
++        ResultSet rs = null;
++
++        try {
++            conexion = ConexionBD.getConexion();
++            ps = conexion.prepareStatement(sql);
++            rs = ps.executeQuery();
++
++            while (rs.next()) {
++                Compra c = new Compra();
++                c.setIdCompra(rs.getInt("idCompra"));
++                c.setSerie(rs.getString("serie"));
++                c.setNumero(rs.getString("numero"));
++                c.setIdProveedor(rs.getInt("idProveedor"));
++                c.setFechaCompra(rs.getString("fechaCompra"));
++                c.setMontoTotal(rs.getDouble("montoTotal"));
++                c.setEstado(rs.getString("estado"));
++
++                lista.add(c);
++            }
++        } catch (SQLException e) {
++            System.err.println("Error SQL al listar compras: " + e.getMessage());
++        } catch (Exception e) {
++            System.err.println("Error general en listar compras: " + e.getMessage());
++        }
++        finally {
++            try {
++                if (rs != null) rs.close();
++                if (ps != null) ps.close();
++                if (conexion != null) conexion.close();
++            } catch (SQLException e) {
++                System.err.println("Error al cerrar recursos de listar: " + e.getMessage());
++            }
++        }
++        return lista;
++    }
++
++    /**
++     * Inserta una nueva compra.
++     */
++    public boolean insertar(Compra compra) {
++        String sql = "INSERT INTO COMPRAS (serie, numero, idProveedor, fechaCompra, montoTotal, estado) VALUES (?, ?, ?, ?, ?, ?)";
++
++        Connection conexion = null;
++        PreparedStatement ps = null;
++        boolean exito = false;
++
++        try {
++            conexion = ConexionBD.getConexion();
++            ps = conexion.prepareStatement(sql);
++
++            ps.setString(1, compra.getSerie());
++            ps.setString(2, compra.getNumero());
++            ps.setInt(3, compra.getIdProveedor());
++            ps.setString(4, compra.getFechaCompra());
++            ps.setDouble(5, compra.getMontoTotal());
++            ps.setString(6, compra.getEstado());
++
++            if (ps.executeUpdate() > 0) {
++                exito = true;
++            }
++
++        } catch (SQLException e) {
++            System.err.println("Error SQL al insertar compra: " + e.getMessage());
++        } catch (Exception e) {
++            System.err.println("Error general en insertar compra: " + e.getMessage());
++        }
++        finally {
++            try {
++                if (ps != null) ps.close();
++                if (conexion != null) conexion.close();
++            } catch (SQLException e) {
++                System.err.println("Error al cerrar recursos de insertar: " + e.getMessage());
++            }
++        }
++        return exito;
++    }
++
++    /**
++     * Actualiza un registro de compra existente.
++     */
++    public boolean actualizar(Compra compra) {
++        String sql = "UPDATE COMPRAS SET serie=?, numero=?, idProveedor=?, fechaCompra=?, montoTotal=?, estado=? WHERE idCompra=?";
++
++        Connection conexion = null;
++        PreparedStatement ps = null;
++        boolean exito = false;
++
++        try {
++            conexion = ConexionBD.getConexion();
++            ps = conexion.prepareStatement(sql);
++
++            ps.setString(1, compra.getSerie());
++            ps.setString(2, compra.getNumero());
++            ps.setInt(3, compra.getIdProveedor());
++            ps.setString(4, compra.getFechaCompra());
++            ps.setDouble(5, compra.getMontoTotal());
++            ps.setString(6, compra.getEstado());
++            ps.setInt(7, compra.getIdCompra()); // ID usado en el WHERE
++
++            if (ps.executeUpdate() > 0) {
++                exito = true;
++            }
++
++        } catch (SQLException e) {
++            System.err.println("Error SQL al actualizar compra: " + e.getMessage());
++        } finally {
++            try {
++                if (ps != null) ps.close();
++                if (conexion != null) conexion.close();
++            } catch (SQLException e) {
++                System.err.println("Error al cerrar recursos de actualizar: " + e.getMessage());
++            }
++        }
++        return exito;
++    }
++
++    /**
++     * Realiza un eliminado lógico (cambia el estado a 'ANULADO').
++     */
++    public boolean eliminarLogico(int idCompra) {
++        String sql = "UPDATE COMPRAS SET estado='ANULADO' WHERE idCompra=?";
++
++        Connection conexion = null;
++        PreparedStatement ps = null;
++        boolean exito = false;
++
++        try {
++            conexion = ConexionBD.getConexion();
++            ps = conexion.prepareStatement(sql);
++
++            ps.setInt(1, idCompra);
++
++            if (ps.executeUpdate() > 0) {
++                exito = true;
++            }
++
++        } catch (SQLException e) {
++            System.err.println("Error SQL al anular compra: " + e.getMessage());
++        } finally {
++            try {
++                if (ps != null) ps.close();
++                if (conexion != null) conexion.close();
++            } catch (SQLException e) {
++                System.err.println("Error al cerrar recursos de anular: " + e.getMessage());
++            }
++        }
++        return exito;
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/service/CompraService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/service/CompraService.java b/src/main/java/vallegrade/edu/pe/service/CompraService.java
+new file mode 100644
+--- /dev/null	(date 1764564057227)
++++ b/src/main/java/vallegrade/edu/pe/service/CompraService.java	(date 1764564057227)
+@@ -0,0 +1,66 @@
++package vallegrade.edu.pe.service;
++
++import vallegrade.edu.pe.model.Compra;
++import vallegrade.edu.pe.model.CompraDAO;
++import java.util.List;
++
++public class CompraService {
++
++    private CompraDAO compraDAO;
++
++    public CompraService() {
++        this.compraDAO = new CompraDAO();
++    }
++
++    public List<Compra> cargarListaCompras() {
++        return compraDAO.listarTodas();
++    }
++
++    /**
++     * Valida y registra una nueva compra.
++     */
++    public boolean registrarNuevaCompra(Compra compra) {
++        // Validación de reglas de negocio
++        if (compra.getMontoTotal() <= 0) {
++            System.err.println("Error de Servicio: El monto total debe ser mayor que cero.");
++            return false;
++        }
++        if (compra.getSerie() == null || compra.getSerie().trim().isEmpty()) {
++            System.err.println("Error de Servicio: La serie es obligatoria.");
++            return false;
++        }
++
++        // Asignar estado por defecto si está vacío
++        if (compra.getEstado() == null || compra.getEstado().trim().isEmpty()) {
++            compra.setEstado("PENDIENTE");
++        }
++
++        return compraDAO.insertar(compra);
++    }
++
++    /**
++     * Valida y llama al DAO para actualizar una compra.
++     */
++    public boolean actualizarCompra(Compra compra) {
++        if (compra.getIdCompra() <= 0) {
++            System.err.println("Error de Servicio: El ID de Compra es inválido para actualizar.");
++            return false;
++        }
++        if (compra.getMontoTotal() <= 0) {
++            System.err.println("Error de Servicio: El monto total debe ser mayor que cero.");
++            return false;
++        }
++        return compraDAO.actualizar(compra);
++    }
++
++    /**
++     * Llama al DAO para realizar el eliminado lógico de una compra.
++     */
++    public boolean eliminarCompra(int idCompra) {
++        if (idCompra <= 0) {
++            System.err.println("Error de Servicio: ID de Compra inválido para anular.");
++            return false;
++        }
++        return compraDAO.eliminarLogico(idCompra);
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/model/Compra.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/model/Compra.java b/src/main/java/vallegrade/edu/pe/model/Compra.java
+new file mode 100644
+--- /dev/null	(date 1764563977292)
++++ b/src/main/java/vallegrade/edu/pe/model/Compra.java	(date 1764563977292)
+@@ -0,0 +1,74 @@
++package vallegrade.edu.pe.model;
++
++public class Compra {
++
++    private int idCompra;
++    private String serie;
++    private String numero;
++    private int idProveedor;
++    private String fechaCompra; // Usamos String para simplificar la interfaz Swing
++    private double montoTotal;
++    private String estado;
++
++    // Constructor vacío
++    public Compra() {
++    }
++
++    // Getters y Setters
++
++    public int getIdCompra() {
++        return idCompra;
++    }
++
++    public void setIdCompra(int idCompra) {
++        this.idCompra = idCompra;
++    }
++
++    public String getSerie() {
++        return serie;
++    }
++
++    public void setSerie(String serie) {
++        this.serie = serie;
++    }
++
++    public String getNumero() {
++        return numero;
++    }
++
++    public void setNumero(String numero) {
++        this.numero = numero;
++    }
++
++    public int getIdProveedor() {
++        return idProveedor;
++    }
++
++    public void setIdProveedor(int idProveedor) {
++        this.idProveedor = idProveedor;
++    }
++
++    public String getFechaCompra() {
++        return fechaCompra;
++    }
++
++    public void setFechaCompra(String fechaCompra) {
++        this.fechaCompra = fechaCompra;
++    }
++
++    public double getMontoTotal() {
++        return montoTotal;
++    }
++
++    public void setMontoTotal(double montoTotal) {
++        this.montoTotal = montoTotal;
++    }
++
++    public String getEstado() {
++        return estado;
++    }
++
++    public void setEstado(String estado) {
++        this.estado = estado;
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/view/FrmProducto.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package vallegrade.edu.pe.view;\r\n\r\nimport vallegrade.edu.pe.controller.ProductoController;\r\nimport vallegrade.edu.pe.model.Producto;\r\n\r\nimport javax.swing.*;\r\nimport javax.swing.table.DefaultTableModel;\r\nimport java.awt.*;\r\nimport java.util.List;\r\n\r\npublic class FrmProducto extends JFrame {\r\n    // Componentes de la tabla\r\n    public JTable tabla;\r\n    private DefaultTableModel modelo;\r\n\r\n    // Botones\r\n    public JButton btnAgregar;\r\n    public JButton btnModificar;\r\n    public JButton btnActualizar;\r\n    public JButton btnEliminar;\r\n    public JButton btnLimpiar;\r\n\r\n    // Campos de texto\r\n    public JTextField txtId;\r\n    public JTextField txtNombre;\r\n    public JTextField txtPrecio;\r\n    public JTextField txtStock;\r\n    public JTextField txtBuscar;\r\n\r\n    public FrmProducto() {\r\n        setTitle(\"Gestión de Productos\");\r\n        setSize(750, 500);\r\n        setDefaultCloseOperation(EXIT_ON_CLOSE);\r\n        setLocationRelativeTo(null);\r\n        setLayout(new BorderLayout(10, 10));\r\n\r\n        // ======= PANEL DE BÚSQUEDA =======\r\n        JPanel panelBuscar = new JPanel(new BorderLayout(5, 5));\r\n        panelBuscar.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));\r\n        panelBuscar.add(new JLabel(\"Buscar:\"), BorderLayout.WEST);\r\n        txtBuscar = new JTextField();\r\n        panelBuscar.add(txtBuscar, BorderLayout.CENTER);\r\n\r\n        // ======= PANEL DE FORMULARIO =======\r\n        JPanel panelFormulario = new JPanel(new GridLayout(4, 2, 10, 10));\r\n        panelFormulario.setBorder(BorderFactory.createTitledBorder(\"Datos del Producto\"));\r\n\r\n        txtId = new JTextField();\r\n        txtId.setEditable(false);\r\n        txtNombre = new JTextField();\r\n        txtPrecio = new JTextField();\r\n        txtStock = new JTextField();\r\n\r\n        panelFormulario.add(new JLabel(\"ID:\"));\r\n        panelFormulario.add(txtId);\r\n        panelFormulario.add(new JLabel(\"Nombre:\"));\r\n        panelFormulario.add(txtNombre);\r\n        panelFormulario.add(new JLabel(\"Precio:\"));\r\n        panelFormulario.add(txtPrecio);\r\n        panelFormulario.add(new JLabel(\"Stock:\"));\r\n        panelFormulario.add(txtStock);\r\n\r\n        // ======= PANEL DE TABLA =======\r\n        modelo = new DefaultTableModel(new String[]{\"ID\", \"Nombre\", \"Precio\", \"Stock\"}, 0);\r\n        tabla = new JTable(modelo);\r\n        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);\r\n\r\n        // Agregar listener para cargar datos en el formulario al seleccionar una fila\r\n        tabla.getSelectionModel().addListSelectionListener(e -> {\r\n            if (!e.getValueIsAdjusting()) {\r\n                cargarDatosSeleccionados();\r\n            }\r\n        });\r\n\r\n        JPanel panelTabla = new JPanel(new BorderLayout());\r\n        panelTabla.setBorder(BorderFactory.createTitledBorder(\"Lista de Productos\"));\r\n        panelTabla.add(new JScrollPane(tabla), BorderLayout.CENTER);\r\n\r\n        // ======= PANEL DE BOTONES =======\r\n        JPanel panelBotones = new JPanel(new FlowLayout());\r\n\r\n        btnAgregar = new JButton(\"Agregar\");\r\n        btnModificar = new JButton(\"Modificar\");\r\n        btnActualizar = new JButton(\"Actualizar\");\r\n        btnEliminar = new JButton(\"Eliminar\");\r\n        btnLimpiar = new JButton(\"Limpiar\");\r\n\r\n        // Agregar iconos a los botones (opcional)\r\n        btnAgregar.setIcon(UIManager.getIcon(\"FileView.fileIcon\"));\r\n        btnModificar.setIcon(UIManager.getIcon(\"FileView.hardDriveIcon\"));\r\n        btnActualizar.setIcon(UIManager.getIcon(\"FileView.floppyDriveIcon\"));\r\n        btnEliminar.setIcon(UIManager.getIcon(\"InternalFrame.closeIcon\"));\r\n        btnLimpiar.setIcon(UIManager.getIcon(\"FileView.directoryIcon\"));\r\n\r\n        panelBotones.add(btnAgregar);\r\n        panelBotones.add(btnModificar);\r\n        panelBotones.add(btnActualizar);\r\n        panelBotones.add(btnEliminar);\r\n        panelBotones.add(btnLimpiar);\r\n\r\n        // ======= PANEL SUPERIOR (Búsqueda + Formulario) =======\r\n        JPanel panelSuperior = new JPanel(new BorderLayout());\r\n        panelSuperior.add(panelBuscar, BorderLayout.NORTH);\r\n        panelSuperior.add(panelFormulario, BorderLayout.CENTER);\r\n\r\n        // ======= AGREGAR COMPONENTES AL FRAME =======\r\n        add(panelSuperior, BorderLayout.NORTH);\r\n        add(panelTabla, BorderLayout.CENTER);\r\n        add(panelBotones, BorderLayout.SOUTH);\r\n\r\n        // ======= EVENTO PARA LIMPIAR =======\r\n        btnLimpiar.addActionListener(e -> limpiarCampos());\r\n\r\n        // ======= Iniciar controlador =======\r\n        new ProductoController(this);\r\n    }\r\n\r\n    // ======= MÉTODOS PÚBLICOS =======\r\n\r\n    /**\r\n     * Muestra la lista de productos en la tabla\r\n     */\r\n    public void mostrarProductos(List<Producto> lista) {\r\n        modelo.setRowCount(0); // Limpiar tabla\r\n\r\n        for (Producto p : lista) {\r\n            Object[] fila = {\r\n                    p.getId(),\r\n                    p.getNombre(),\r\n                    p.getPrecio(),\r\n                    p.getStock()\r\n            };\r\n            modelo.addRow(fila);\r\n        }\r\n    }\r\n\r\n    /**\r\n     * Obtiene los datos del formulario y retorna un objeto Producto\r\n     */\r\n    public Producto obtenerDatosFormulario() {\r\n        try {\r\n            // Obtener valores del formulario\r\n            int id = 0;\r\n            if (!txtId.getText().trim().isEmpty()) {\r\n                id = Integer.parseInt(txtId.getText().trim());\r\n            }\r\n\r\n            String nombre = txtNombre.getText().trim();\r\n            double precio = Double.parseDouble(txtPrecio.getText().trim());\r\n            int stock = Integer.parseInt(txtStock.getText().trim());\r\n\r\n            // Crear el producto con el constructor que requiere todos los parámetros\r\n            Producto p = new Producto(id, nombre, precio, stock);\r\n\r\n            return p;\r\n        } catch (NumberFormatException e) {\r\n            JOptionPane.showMessageDialog(this,\r\n                    \"Por favor, ingrese valores numéricos válidos para precio y stock\",\r\n                    \"Error de formato\",\r\n                    JOptionPane.ERROR_MESSAGE);\r\n            return null;\r\n        }\r\n    }\r\n\r\n    /**\r\n     * Obtiene el ID del producto seleccionado en la tabla\r\n     */\r\n    public int obtenerIdSeleccionado() {\r\n        int fila = tabla.getSelectedRow();\r\n        if (fila != -1) {\r\n            return Integer.parseInt(tabla.getValueAt(fila, 0).toString());\r\n        }\r\n        return -1; // Retornar -1 si no hay selección\r\n    }\r\n\r\n    /**\r\n     * Carga los datos de la fila seleccionada en el formulario\r\n     */\r\n    private void cargarDatosSeleccionados() {\r\n        int fila = tabla.getSelectedRow();\r\n        if (fila != -1) {\r\n            txtId.setText(tabla.getValueAt(fila, 0).toString());\r\n            txtNombre.setText(tabla.getValueAt(fila, 1).toString());\r\n            txtPrecio.setText(tabla.getValueAt(fila, 2).toString());\r\n            txtStock.setText(tabla.getValueAt(fila, 3).toString());\r\n        }\r\n    }\r\n\r\n    /**\r\n     * Limpia todos los campos del formulario\r\n     */\r\n    public void limpiarCampos() {\r\n        txtId.setText(\"\");\r\n        txtNombre.setText(\"\");\r\n        txtPrecio.setText(\"\");\r\n        txtStock.setText(\"\");\r\n        txtBuscar.setText(\"\");\r\n        tabla.clearSelection();\r\n    }\r\n\r\n    /**\r\n     * Obtiene el texto del campo de búsqueda\r\n     */\r\n    public String getTextoBusqueda() {\r\n        return txtBuscar.getText().trim();\r\n    }\r\n\r\n    /**\r\n     * Muestra un mensaje de información\r\n     */\r\n    public void mostrarMensaje(String mensaje) {\r\n        JOptionPane.showMessageDialog(this, mensaje, \"Información\", JOptionPane.INFORMATION_MESSAGE);\r\n    }\r\n\r\n    /**\r\n     * Muestra un mensaje de error\r\n     */\r\n    public void mostrarError(String mensaje) {\r\n        JOptionPane.showMessageDialog(this, mensaje, \"Error\", JOptionPane.ERROR_MESSAGE);\r\n    }\r\n\r\n    /**\r\n     * Confirma una acción con el usuario\r\n     */\r\n    public boolean confirmarAccion(String mensaje) {\r\n        int respuesta = JOptionPane.showConfirmDialog(this,\r\n                mensaje,\r\n                \"Confirmar\",\r\n                JOptionPane.YES_NO_OPTION,\r\n                JOptionPane.QUESTION_MESSAGE);\r\n        return respuesta == JOptionPane.YES_OPTION;\r\n    }\r\n\r\n    /**\r\n     * Método main para ejecutar la aplicación\r\n     */\r\n    public static void main(String[] args) {\r\n        try {\r\n            // Configurar el look and feel del sistema\r\n            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());\r\n        } catch (Exception e) {\r\n            e.printStackTrace();\r\n        }\r\n\r\n        SwingUtilities.invokeLater(() -> {\r\n            FrmProducto frm = new FrmProducto();\r\n            frm.setVisible(true);\r\n        });\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/view/FrmProducto.java b/src/main/java/vallegrade/edu/pe/view/FrmProducto.java
+--- a/src/main/java/vallegrade/edu/pe/view/FrmProducto.java	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/src/main/java/vallegrade/edu/pe/view/FrmProducto.java	(date 1764547176000)
+@@ -9,6 +9,14 @@
+ import java.util.List;
+ 
+ public class FrmProducto extends JFrame {
++    // Definir colores personalizados - Modo Oscuro
++    private static final Color COLOR_FONDO_OSCURO = new Color(43, 43, 43);
++    private static final Color COLOR_PANEL_OSCURO = new Color(60, 63, 65);
++    private static final Color COLOR_TEXTO_CLARO = new Color(187, 187, 187);
++    private static final Color COLOR_ACENTO = new Color(75, 110, 175);
++    private static final Color COLOR_CAMPO_TEXTO = new Color(69, 73, 74);
++    private static final Color COLOR_SELECCION = new Color(75, 110, 175);
++
+     // Componentes de la tabla
+     public JTable tabla;
+     private DefaultTableModel modelo;
+@@ -19,6 +27,10 @@
+     public JButton btnActualizar;
+     public JButton btnEliminar;
+     public JButton btnLimpiar;
++    // AGREGAR ESTAS LÍNEAS:
++    public JButton btnGenerarPDF;
++    public JButton btnGenerarDOC;
++    public JButton btnGenerarExcel;
+ 
+     // Campos de texto
+     public JTextField txtId;
+@@ -30,20 +42,41 @@
+     public FrmProducto() {
+         setTitle("Gestión de Productos");
+         setSize(750, 500);
+-        setDefaultCloseOperation(EXIT_ON_CLOSE);
++        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+         setLocationRelativeTo(null);
+         setLayout(new BorderLayout(10, 10));
+ 
++        // Aplicar color de fondo al frame
++        getContentPane().setBackground(COLOR_FONDO_OSCURO);
++
+         // ======= PANEL DE BÚSQUEDA =======
+         JPanel panelBuscar = new JPanel(new BorderLayout(5, 5));
+         panelBuscar.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+-        panelBuscar.add(new JLabel("Buscar:"), BorderLayout.WEST);
++        panelBuscar.setBackground(COLOR_FONDO_OSCURO);
++
++        JLabel lblBuscar = new JLabel("Buscar:");
++        lblBuscar.setForeground(COLOR_TEXTO_CLARO);
++        lblBuscar.setFont(new Font("Arial", Font.BOLD, 12));
++        panelBuscar.add(lblBuscar, BorderLayout.WEST);
++
+         txtBuscar = new JTextField();
++        txtBuscar.setBackground(COLOR_CAMPO_TEXTO);
++        txtBuscar.setForeground(COLOR_TEXTO_CLARO);
++        txtBuscar.setCaretColor(COLOR_TEXTO_CLARO);
++        txtBuscar.setBorder(BorderFactory.createLineBorder(COLOR_ACENTO, 2));
+         panelBuscar.add(txtBuscar, BorderLayout.CENTER);
+ 
+         // ======= PANEL DE FORMULARIO =======
+         JPanel panelFormulario = new JPanel(new GridLayout(4, 2, 10, 10));
+-        panelFormulario.setBorder(BorderFactory.createTitledBorder("Datos del Producto"));
++        panelFormulario.setBorder(BorderFactory.createTitledBorder(
++                BorderFactory.createLineBorder(COLOR_ACENTO, 2),
++                "Datos del Producto",
++                0,
++                0,
++                new Font("Arial", Font.BOLD, 13),
++                COLOR_TEXTO_CLARO
++        ));
++        panelFormulario.setBackground(COLOR_FONDO_OSCURO);
+ 
+         txtId = new JTextField();
+         txtId.setEditable(false);
+@@ -51,13 +84,25 @@
+         txtPrecio = new JTextField();
+         txtStock = new JTextField();
+ 
+-        panelFormulario.add(new JLabel("ID:"));
++        // Estilizar campos de texto
++        estilizarCampoTexto(txtId);
++        estilizarCampoTexto(txtNombre);
++        estilizarCampoTexto(txtPrecio);
++        estilizarCampoTexto(txtStock);
++
++        // Crear y estilizar labels
++        JLabel lblId = crearLabel("ID:");
++        JLabel lblNombre = crearLabel("Nombre:");
++        JLabel lblPrecio = crearLabel("Precio:");
++        JLabel lblStock = crearLabel("Stock:");
++
++        panelFormulario.add(lblId);
+         panelFormulario.add(txtId);
+-        panelFormulario.add(new JLabel("Nombre:"));
++        panelFormulario.add(lblNombre);
+         panelFormulario.add(txtNombre);
+-        panelFormulario.add(new JLabel("Precio:"));
++        panelFormulario.add(lblPrecio);
+         panelFormulario.add(txtPrecio);
+-        panelFormulario.add(new JLabel("Stock:"));
++        panelFormulario.add(lblStock);
+         panelFormulario.add(txtStock);
+ 
+         // ======= PANEL DE TABLA =======
+@@ -65,6 +110,16 @@
+         tabla = new JTable(modelo);
+         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+ 
++        // Estilizar tabla
++        tabla.setBackground(COLOR_PANEL_OSCURO);
++        tabla.setForeground(COLOR_TEXTO_CLARO);
++        tabla.setSelectionBackground(COLOR_SELECCION);
++        tabla.setSelectionForeground(Color.WHITE);
++        tabla.setGridColor(COLOR_FONDO_OSCURO);
++        tabla.getTableHeader().setBackground(COLOR_CAMPO_TEXTO);
++        tabla.getTableHeader().setForeground(COLOR_TEXTO_CLARO);
++        tabla.getTableHeader().setFont(new Font("Arial", Font.BOLD, 12));
++
+         // Agregar listener para cargar datos en el formulario al seleccionar una fila
+         tabla.getSelectionModel().addListSelectionListener(e -> {
+             if (!e.getValueIsAdjusting()) {
+@@ -72,18 +127,45 @@
+             }
+         });
+ 
++        JScrollPane scrollPane = new JScrollPane(tabla);
++        scrollPane.getViewport().setBackground(COLOR_PANEL_OSCURO);
++        scrollPane.setBorder(BorderFactory.createLineBorder(COLOR_ACENTO, 1));
++
+         JPanel panelTabla = new JPanel(new BorderLayout());
+-        panelTabla.setBorder(BorderFactory.createTitledBorder("Lista de Productos"));
+-        panelTabla.add(new JScrollPane(tabla), BorderLayout.CENTER);
++        panelTabla.setBorder(BorderFactory.createTitledBorder(
++                BorderFactory.createLineBorder(COLOR_ACENTO, 2),
++                "Lista de Productos",
++                0,
++                0,
++                new Font("Arial", Font.BOLD, 13),
++                COLOR_TEXTO_CLARO
++        ));
++        panelTabla.setBackground(COLOR_FONDO_OSCURO);
++        panelTabla.add(scrollPane, BorderLayout.CENTER);
+ 
+         // ======= PANEL DE BOTONES =======
+         JPanel panelBotones = new JPanel(new FlowLayout());
++        panelBotones.setBackground(COLOR_FONDO_OSCURO);
+ 
+         btnAgregar = new JButton("Agregar");
+         btnModificar = new JButton("Modificar");
+         btnActualizar = new JButton("Actualizar");
+         btnEliminar = new JButton("Eliminar");
+         btnLimpiar = new JButton("Limpiar");
++        btnGenerarPDF = new JButton("PDF");
++        btnGenerarDOC = new JButton("DOC");
++        btnGenerarExcel = new JButton("Excel");
++
++        // Estilizar botones
++        estilizarBoton(btnAgregar);
++        estilizarBoton(btnModificar);
++        estilizarBoton(btnActualizar);
++        estilizarBoton(btnEliminar);
++        estilizarBoton(btnLimpiar);
++        // Estilizar los nuevos botones
++        estilizarBoton(btnGenerarPDF);
++        estilizarBoton(btnGenerarDOC);
++        estilizarBoton(btnGenerarExcel);
+ 
+         // Agregar iconos a los botones (opcional)
+         btnAgregar.setIcon(UIManager.getIcon("FileView.fileIcon"));
+@@ -97,9 +179,12 @@
+         panelBotones.add(btnActualizar);
+         panelBotones.add(btnEliminar);
+         panelBotones.add(btnLimpiar);
+-
++        panelBotones.add(btnGenerarPDF);
++        panelBotones.add(btnGenerarDOC);
++        panelBotones.add(btnGenerarExcel);
+         // ======= PANEL SUPERIOR (Búsqueda + Formulario) =======
+         JPanel panelSuperior = new JPanel(new BorderLayout());
++        panelSuperior.setBackground(COLOR_FONDO_OSCURO);
+         panelSuperior.add(panelBuscar, BorderLayout.NORTH);
+         panelSuperior.add(panelFormulario, BorderLayout.CENTER);
+ 
+@@ -115,6 +200,42 @@
+         new ProductoController(this);
+     }
+ 
++    // ======= MÉTODOS DE ESTILIZACIÓN =======
++
++    private JLabel crearLabel(String texto) {
++        JLabel label = new JLabel(texto);
++        label.setForeground(COLOR_TEXTO_CLARO);
++        label.setFont(new Font("Arial", Font.BOLD, 12));
++        return label;
++    }
++
++    private void estilizarCampoTexto(JTextField campo) {
++        campo.setBackground(COLOR_CAMPO_TEXTO);
++        campo.setForeground(COLOR_TEXTO_CLARO);
++        campo.setCaretColor(COLOR_TEXTO_CLARO);
++        campo.setBorder(BorderFactory.createLineBorder(COLOR_ACENTO, 1));
++        campo.setFont(new Font("Arial", Font.PLAIN, 12));
++    }
++
++    private void estilizarBoton(JButton boton) {
++        boton.setBackground(COLOR_ACENTO);
++        boton.setForeground(Color.WHITE);
++        boton.setFont(new Font("Arial", Font.BOLD, 11));
++        boton.setFocusPainted(false);
++        boton.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
++        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
++
++        // Efecto hover
++        boton.addMouseListener(new java.awt.event.MouseAdapter() {
++            public void mouseEntered(java.awt.event.MouseEvent evt) {
++                boton.setBackground(COLOR_ACENTO.brighter());
++            }
++            public void mouseExited(java.awt.event.MouseEvent evt) {
++                boton.setBackground(COLOR_ACENTO);
++            }
++        });
++    }
++
+     // ======= MÉTODOS PÚBLICOS =======
+ 
+     /**
+Index: src/main/java/vallegrade/edu/pe/view/FrmCompra.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/view/FrmCompra.java b/src/main/java/vallegrade/edu/pe/view/FrmCompra.java
+new file mode 100644
+--- /dev/null	(date 1764564738653)
++++ b/src/main/java/vallegrade/edu/pe/view/FrmCompra.java	(date 1764564738653)
+@@ -0,0 +1,364 @@
++package vallegrade.edu.pe.view;
++
++import vallegrade.edu.pe.controller.CompraController;
++import vallegrade.edu.pe.model.Compra;
++import javax.swing.*;
++import javax.swing.table.DefaultTableModel;
++import java.awt.*;
++import java.awt.event.MouseAdapter;
++import java.awt.event.MouseEvent;
++import java.util.List;
++
++public class FrmCompra extends JFrame {
++
++    private CompraController controller;
++    private JTable tablaCompras;
++    private DefaultTableModel modeloTabla;
++
++    // CAMPOS DE ENTRADA Y OCULTO PARA EL ID
++    private JTextField txtIdCompra, txtSerie, txtNumero, txtIdProveedor, txtFecha, txtMontoTotal, txtEstado;
++    private JButton btnGuardar, btnModificar, btnAnular, btnLimpiar, btnVolver;
++
++    // Constructor
++    public FrmCompra() {
++        this.controller = new CompraController();
++
++        // Configuración de la Ventana
++        setTitle("Gestión de Compras - VALLEGRADE");
++        setSize(1000, 750);
++        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
++        setLocationRelativeTo(null);
++
++        JPanel panelPrincipal = new JPanel(new BorderLayout());
++
++        // Panel de Título (NORTE)
++        JPanel panelTitulo = new JPanel();
++        panelTitulo.setBackground(new Color(25, 85, 145));
++        panelTitulo.setPreferredSize(new Dimension(1000, 60));
++
++        JLabel lblTitulo = new JLabel("Módulo de Gestión de Compras");
++        lblTitulo.setForeground(Color.WHITE);
++        lblTitulo.setFont(new Font("Arial", Font.BOLD, 20));
++        panelTitulo.add(lblTitulo);
++
++        panelPrincipal.add(panelTitulo, BorderLayout.NORTH);
++
++
++        // --- PANEL CENTRAL: FORMULARIO Y TABLA ---
++        JPanel panelCentral = new JPanel(new BorderLayout(10, 10));
++        panelCentral.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
++
++        // 1. Panel para el Formulario (NORTE del panel Central)
++        panelCentral.add(crearPanelFormulario(), BorderLayout.NORTH);
++
++        // 2. Panel para la Tabla (CENTRO del panel Central)
++        String[] nombresColumnas = {"ID", "Serie", "Número", "ID Proveedor", "Fecha", "Monto Total", "Estado"};
++        modeloTabla = new DefaultTableModel(null, nombresColumnas) {
++            // Impedir edición directa de la tabla
++            @Override
++            public boolean isCellEditable(int row, int column) {
++                return false;
++            }
++        };
++        tablaCompras = new JTable(modeloTabla);
++
++        // Listener para cargar datos del JTable al formulario al hacer clic
++        tablaCompras.addMouseListener(new MouseAdapter() {
++            @Override
++            public void mouseClicked(MouseEvent e) {
++                cargarDatosFormularioDesdeTabla();
++            }
++        });
++
++        JScrollPane scrollPane = new JScrollPane(tablaCompras);
++        panelCentral.add(scrollPane, BorderLayout.CENTER);
++
++        panelPrincipal.add(panelCentral, BorderLayout.CENTER);
++
++        // 3. Panel de Botones (SUR del panel Principal)
++        panelPrincipal.add(crearPanelBotones(), BorderLayout.SOUTH);
++
++        // Añadir Listeners
++        btnGuardar.addActionListener(e -> registrarCompra());
++        btnModificar.addActionListener(e -> modificarCompra());
++        btnAnular.addActionListener(e -> anularCompra());
++        btnLimpiar.addActionListener(e -> limpiarCampos());
++
++        // Cargar datos al iniciar la ventana
++        cargarDatosTabla();
++        limpiarCampos(); // Iniciar con el campo ID oculto
++
++        add(panelPrincipal);
++        setVisible(true);
++    }
++
++    // =========================================================================
++    // MÉTODO CORREGIDO: Usando GridBagLayout para un orden perfecto y limpio
++    // =========================================================================
++    private JPanel crearPanelFormulario() {
++        // Usamos GridBagLayout para tener control exacto sobre filas y columnas
++        JPanel panelForm = new JPanel(new GridBagLayout());
++        panelForm.setBorder(BorderFactory.createTitledBorder("Registro / Modificación de Compra"));
++
++        GridBagConstraints gbc = new GridBagConstraints();
++        gbc.insets = new Insets(5, 5, 5, 5); // Márgenes entre componentes
++        gbc.fill = GridBagConstraints.HORIZONTAL; // Hace que los campos de texto se expandan
++
++        // Inicializar campos y ID OCULTO
++        txtIdCompra = new JTextField(10);
++        txtIdCompra.setEditable(false);
++        txtIdCompra.setVisible(false);
++
++        txtSerie = new JTextField(10);
++        txtNumero = new JTextField(10);
++        txtIdProveedor = new JTextField(10);
++        txtFecha = new JTextField("YYYY-MM-DD");
++        txtMontoTotal = new JTextField(10);
++        txtEstado = new JTextField("PENDIENTE");
++
++        // --- FILA 1 ---
++        // ID Compra (Etiqueta visible, Campo oculto. Usamos gridwidth para centrar el formulario)
++        gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.EAST;
++        panelForm.add(new JLabel("ID Compra:"), gbc);
++        gbc.gridx = 1; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST; gbc.weightx = 0.5;
++        panelForm.add(txtIdCompra, gbc);
++
++        // ID Proveedor
++        gbc.gridx = 2; gbc.gridy = 0; gbc.anchor = GridBagConstraints.EAST; gbc.weightx = 0;
++        panelForm.add(new JLabel("ID Proveedor:"), gbc);
++        gbc.gridx = 3; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST; gbc.weightx = 0.5;
++        panelForm.add(txtIdProveedor, gbc);
++
++        // Estado
++        gbc.gridx = 4; gbc.gridy = 0; gbc.anchor = GridBagConstraints.EAST; gbc.weightx = 0;
++        panelForm.add(new JLabel("Estado:"), gbc);
++        gbc.gridx = 5; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST; gbc.weightx = 0.5;
++        panelForm.add(txtEstado, gbc);
++
++        // --- FILA 2 ---
++        // Serie
++        gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; gbc.weightx = 0;
++        panelForm.add(new JLabel("Serie:"), gbc);
++        gbc.gridx = 1; gbc.gridy = 1; gbc.anchor = GridBagConstraints.WEST; gbc.weightx = 0.5;
++        panelForm.add(txtSerie, gbc);
++
++        // Número
++        gbc.gridx = 2; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; gbc.weightx = 0;
++        panelForm.add(new JLabel("Número:"), gbc);
++        gbc.gridx = 3; gbc.gridy = 1; gbc.anchor = GridBagConstraints.WEST; gbc.weightx = 0.5;
++        panelForm.add(txtNumero, gbc);
++
++        // Fecha
++        gbc.gridx = 4; gbc.gridy = 1; gbc.anchor = GridBagConstraints.EAST; gbc.weightx = 0;
++        panelForm.add(new JLabel("Fecha (YYYY-MM-DD):"), gbc);
++        gbc.gridx = 5; gbc.gridy = 1; gbc.anchor = GridBagConstraints.WEST; gbc.weightx = 0.5;
++        panelForm.add(txtFecha, gbc);
++
++        // --- FILA 3 ---
++        // Monto Total
++        gbc.gridx = 0; gbc.gridy = 2; gbc.anchor = GridBagConstraints.EAST; gbc.weightx = 0;
++        panelForm.add(new JLabel("Monto Total:"), gbc);
++        gbc.gridx = 1; gbc.gridy = 2; gbc.anchor = GridBagConstraints.WEST; gbc.weightx = 0.5;
++        panelForm.add(txtMontoTotal, gbc);
++
++        // Espacio vacío para rellenar el resto de la fila 3
++        gbc.gridx = 2; gbc.gridy = 2; gbc.gridwidth = 4; gbc.weightx = 1.0;
++        panelForm.add(new JPanel(), gbc);
++
++        return panelForm;
++    }
++    // =========================================================================
++    // FIN DEL MÉTODO CORREGIDO
++    // =========================================================================
++
++    private JPanel crearPanelBotones() {
++        JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
++
++        // Botones de ACCIÓN (Inserción/Modificación/Anulación)
++        btnGuardar = new JButton("Guardar Compra");
++        btnGuardar.setBackground(new Color(46, 204, 113));
++        btnGuardar.setForeground(Color.WHITE);
++
++        btnModificar = new JButton("Modificar Compra");
++        btnModificar.setBackground(new Color(52, 152, 219)); // Azul
++        btnModificar.setForeground(Color.WHITE);
++
++        btnAnular = new JButton("Anular (Elim. Lógico)");
++        btnAnular.setBackground(new Color(231, 76, 60)); // Rojo
++        btnAnular.setForeground(Color.WHITE);
++
++        btnLimpiar = new JButton("Limpiar Formulario");
++        btnLimpiar.setBackground(new Color(189, 195, 199)); // Gris
++
++        btnVolver = new JButton("Volver al Menú Principal");
++        btnVolver.setBackground(new Color(230, 126, 34));
++        btnVolver.setForeground(Color.WHITE);
++
++        btnVolver.addActionListener(e -> {
++            dispose();
++            // Si tienes un menú principal descomenta esto
++            // new MenuPrincipal("Usuario Actual").setVisible(true);
++        });
++
++        panelBotones.add(btnGuardar);
++        panelBotones.add(btnModificar);
++        panelBotones.add(btnAnular);
++        panelBotones.add(btnLimpiar);
++        panelBotones.add(btnVolver);
++        return panelBotones;
++    }
++
++    // --- MÉTODOS DE LA VISTA ---
++
++    private void registrarCompra() {
++        // ... (Tu lógica de registrar existente)
++        try {
++            Compra nuevaCompra = new Compra();
++            nuevaCompra.setSerie(txtSerie.getText());
++            nuevaCompra.setNumero(txtNumero.getText());
++
++            int idProveedor = Integer.parseInt(txtIdProveedor.getText());
++            double montoTotal = Double.parseDouble(txtMontoTotal.getText());
++
++            nuevaCompra.setIdProveedor(idProveedor);
++            nuevaCompra.setFechaCompra(txtFecha.getText());
++            nuevaCompra.setMontoTotal(montoTotal);
++            nuevaCompra.setEstado(txtEstado.getText());
++
++            boolean exito = controller.registrarNuevaCompra(nuevaCompra);
++
++            if (exito) {
++                JOptionPane.showMessageDialog(this, "Compra registrada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
++                limpiarCampos();
++                cargarDatosTabla();
++            } else {
++                JOptionPane.showMessageDialog(this, "No se pudo registrar la compra. Revise los datos y la consola.", "Error de Registro", JOptionPane.ERROR_MESSAGE);
++            }
++        } catch (NumberFormatException ex) {
++            JOptionPane.showMessageDialog(this, "Error en formato numérico (ID Proveedor o Monto Total).", "Error de Entrada", JOptionPane.ERROR_MESSAGE);
++        } catch (Exception ex) {
++            JOptionPane.showMessageDialog(this, "Error inesperado al registrar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
++        }
++    }
++
++    private void modificarCompra() {
++        if (txtIdCompra.getText().isEmpty()) {
++            JOptionPane.showMessageDialog(this, "Seleccione un registro de la tabla para modificar.", "Advertencia", JOptionPane.WARNING_MESSAGE);
++            return;
++        }
++
++        int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de modificar este registro?", "Confirmar Modificación", JOptionPane.YES_NO_OPTION);
++        if (confirm != JOptionPane.YES_OPTION) return;
++
++        try {
++            Compra compraModificar = new Compra();
++            compraModificar.setIdCompra(Integer.parseInt(txtIdCompra.getText()));
++            compraModificar.setSerie(txtSerie.getText());
++            compraModificar.setNumero(txtNumero.getText());
++            compraModificar.setIdProveedor(Integer.parseInt(txtIdProveedor.getText()));
++            compraModificar.setFechaCompra(txtFecha.getText());
++            compraModificar.setMontoTotal(Double.parseDouble(txtMontoTotal.getText()));
++            compraModificar.setEstado(txtEstado.getText());
++
++            boolean exito = controller.actualizarCompra(compraModificar);
++
++            if (exito) {
++                JOptionPane.showMessageDialog(this, "Compra modificada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
++                limpiarCampos();
++                cargarDatosTabla();
++            } else {
++                JOptionPane.showMessageDialog(this, "No se pudo modificar la compra. Revise la consola.", "Error de Modificación", JOptionPane.ERROR_MESSAGE);
++            }
++
++        } catch (NumberFormatException ex) {
++            JOptionPane.showMessageDialog(this, "Error en formato numérico o ID Compra inválido.", "Error de Entrada", JOptionPane.ERROR_MESSAGE);
++        } catch (Exception ex) {
++            JOptionPane.showMessageDialog(this, "Error inesperado al modificar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
++        }
++    }
++
++    private void anularCompra() {
++        if (txtIdCompra.getText().isEmpty()) {
++            JOptionPane.showMessageDialog(this, "Seleccione un registro de la tabla para anular.", "Advertencia", JOptionPane.WARNING_MESSAGE);
++            return;
++        }
++
++        int idCompra = Integer.parseInt(txtIdCompra.getText());
++        int confirm = JOptionPane.showConfirmDialog(this, "¿Está seguro de ANULAR (Eliminar Lógicamente) la compra ID: " + idCompra + "?", "Confirmar Anulación", JOptionPane.YES_NO_OPTION);
++
++        if (confirm != JOptionPane.YES_OPTION) return;
++
++        try {
++            boolean exito = controller.eliminarCompra(idCompra);
++
++            if (exito) {
++                JOptionPane.showMessageDialog(this, "Compra anulada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
++                limpiarCampos();
++                cargarDatosTabla();
++            } else {
++                JOptionPane.showMessageDialog(this, "No se pudo anular la compra. Revise la consola.", "Error de Anulación", JOptionPane.ERROR_MESSAGE);
++            }
++
++        } catch (Exception ex) {
++            JOptionPane.showMessageDialog(this, "Error inesperado al anular: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
++        }
++    }
++
++    private void cargarDatosFormularioDesdeTabla() {
++        int filaSeleccionada = tablaCompras.getSelectedRow();
++        if (filaSeleccionada >= 0) {
++            // Se asume que el orden de las columnas es el mismo que en el modelo
++            txtIdCompra.setText(modeloTabla.getValueAt(filaSeleccionada, 0).toString());
++            txtSerie.setText(modeloTabla.getValueAt(filaSeleccionada, 1).toString());
++            txtNumero.setText(modeloTabla.getValueAt(filaSeleccionada, 2).toString());
++            txtIdProveedor.setText(modeloTabla.getValueAt(filaSeleccionada, 3).toString());
++            txtFecha.setText(modeloTabla.getValueAt(filaSeleccionada, 4).toString());
++            txtMontoTotal.setText(modeloTabla.getValueAt(filaSeleccionada, 5).toString());
++            txtEstado.setText(modeloTabla.getValueAt(filaSeleccionada, 6).toString());
++
++            // Habilitar Modificar/Anular
++            btnGuardar.setEnabled(false); // No puedes guardar si estás modificando
++            btnModificar.setEnabled(true);
++            btnAnular.setEnabled(true);
++        }
++    }
++
++    private void limpiarCampos() {
++        txtIdCompra.setText("");
++        txtSerie.setText("");
++        txtNumero.setText("");
++        txtIdProveedor.setText("");
++        txtFecha.setText("YYYY-MM-DD");
++        txtMontoTotal.setText("");
++        txtEstado.setText("PENDIENTE");
++
++        // Habilitar Guardar para Inserción
++        btnGuardar.setEnabled(true);
++        btnModificar.setEnabled(false);
++        btnAnular.setEnabled(false);
++        tablaCompras.clearSelection();
++    }
++
++    private void cargarDatosTabla() {
++        modeloTabla.setRowCount(0);
++
++        try {
++            List<Compra> lista = controller.cargarListaCompras();
++
++            for (Compra c : lista) {
++                Object[] fila = new Object[7];
++                fila[0] = c.getIdCompra();
++                fila[1] = c.getSerie();
++                fila[2] = c.getNumero();
++                fila[3] = c.getIdProveedor();
++                fila[4] = c.getFechaCompra();
++                fila[5] = c.getMontoTotal();
++                fila[6] = c.getEstado();
++
++                modeloTabla.addRow(fila);
++            }
++        } catch (Exception ex) {
++            System.err.println("Error al cargar la tabla: " + ex.getMessage());
++        }
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/view/LoginView.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/view/LoginView.java b/src/main/java/vallegrade/edu/pe/view/LoginView.java
+new file mode 100644
+--- /dev/null	(date 1764546204000)
++++ b/src/main/java/vallegrade/edu/pe/view/LoginView.java	(date 1764546204000)
+@@ -0,0 +1,81 @@
++// ARCHIVO 1: LoginView.java
++package vallegrade.edu.pe.view;
++
++import javax.swing.*;
++import java.awt.*;
++
++public class LoginView extends JFrame {
++    private JTextField usuarioField;
++    private JPasswordField contrasenaField;
++    private JButton loginButton;
++    private JLabel mensajeLabel;
++
++    public LoginView() {
++        setTitle("Login");
++        setSize(400, 280);
++        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
++        setLocationRelativeTo(null);
++        setResizable(false);
++
++        JPanel panel = new JPanel(new GridBagLayout());
++        panel.setBackground(new Color(240, 240, 240));
++        GridBagConstraints gbc = new GridBagConstraints();
++        gbc.insets = new Insets(10, 10, 10, 10);
++
++        JLabel titulo = new JLabel("Ingreso al Sistema");
++        titulo.setFont(new Font("Arial", Font.BOLD, 18));
++        gbc.gridx = 0;
++        gbc.gridy = 0;
++        gbc.gridwidth = 2;
++        panel.add(titulo, gbc);
++
++        gbc.gridwidth = 1;
++        gbc.gridy = 1;
++        gbc.gridx = 0;
++        panel.add(new JLabel("Usuario:"), gbc);
++        gbc.gridx = 1;
++        usuarioField = new JTextField(15);
++        panel.add(usuarioField, gbc);
++
++        gbc.gridy = 2;
++        gbc.gridx = 0;
++        panel.add(new JLabel("Contraseña:"), gbc);
++        gbc.gridx = 1;
++        contrasenaField = new JPasswordField(15);
++        panel.add(contrasenaField, gbc);
++
++        gbc.gridy = 3;
++        gbc.gridx = 0;
++        gbc.gridwidth = 2;
++        loginButton = new JButton("Iniciar Sesión");
++        loginButton.setBackground(new Color(41, 128, 185));
++        loginButton.setForeground(Color.WHITE);
++        loginButton.setFont(new Font("Arial", Font.BOLD, 12));
++        loginButton.addActionListener(e -> manejarLogin());
++        panel.add(loginButton, gbc);
++
++        gbc.gridy = 4;
++        mensajeLabel = new JLabel("");
++        mensajeLabel.setForeground(Color.RED);
++        panel.add(mensajeLabel, gbc);
++
++        add(panel);
++    }
++
++    private void manejarLogin() {
++        String usuario = usuarioField.getText();
++        String contrasena = new String(contrasenaField.getPassword());
++
++        if (validarCredenciales(usuario, contrasena)) {
++            this.dispose();
++            new MenuPrincipal(usuario).setVisible(true);
++        } else {
++            mensajeLabel.setText("Usuario o contraseña incorrectos");
++        }
++    }
++
++    private boolean validarCredenciales(String usuario, String contrasena) {
++        return (usuario.equals("admin") && contrasena.equals("1234")) ||
++                (usuario.equals("Conca") && contrasena.equals("123"));
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/controller/CompraController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/controller/CompraController.java b/src/main/java/vallegrade/edu/pe/controller/CompraController.java
+new file mode 100644
+--- /dev/null	(date 1764564078295)
++++ b/src/main/java/vallegrade/edu/pe/controller/CompraController.java	(date 1764564078295)
+@@ -0,0 +1,30 @@
++package vallegrade.edu.pe.controller;
++
++import vallegrade.edu.pe.model.Compra;
++import vallegrade.edu.pe.service.CompraService;
++import java.util.List;
++
++public class CompraController {
++
++    private CompraService compraService;
++
++    public CompraController() {
++        this.compraService = new CompraService();
++    }
++
++    public List<Compra> cargarListaCompras() {
++        return compraService.cargarListaCompras();
++    }
++
++    public boolean registrarNuevaCompra(Compra compra) {
++        return compraService.registrarNuevaCompra(compra);
++    }
++
++    public boolean actualizarCompra(Compra compra) {
++        return compraService.actualizarCompra(compra);
++    }
++
++    public boolean eliminarCompra(int idCompra) {
++        return compraService.eliminarCompra(idCompra);
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/view/MenuPrincipal.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/view/MenuPrincipal.java b/src/main/java/vallegrade/edu/pe/view/MenuPrincipal.java
+new file mode 100644
+--- /dev/null	(date 1764560916740)
++++ b/src/main/java/vallegrade/edu/pe/view/MenuPrincipal.java	(date 1764560916740)
+@@ -0,0 +1,89 @@
++package vallegrade.edu.pe.view;
++
++import javax.swing.*;
++import java.awt.*;
++// Importamos FrmCompra. Si tu ventana tiene otro nombre, cámbialo aquí.
++import vallegrade.edu.pe.view.FrmCompra; // Asegúrate de que esta clase exista
++
++public class MenuPrincipal extends JFrame {
++    public MenuPrincipal(String usuario) {
++        setTitle("Bienvenido - VALLEGRADE");
++        setSize(600, 400);
++        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
++        setLocationRelativeTo(null);
++        setResizable(false);
++
++        JPanel panelPrincipal = new JPanel(new BorderLayout());
++        panelPrincipal.setBackground(new Color(25, 85, 145));
++
++        JPanel panelTitulo = new JPanel();
++        panelTitulo.setBackground(new Color(25, 85, 145));
++        panelTitulo.setPreferredSize(new Dimension(600, 80));
++
++        JLabel lblBienvenida = new JLabel("Bienvenido a VALLEGRADE");
++        lblBienvenida.setForeground(Color.WHITE);
++        lblBienvenida.setFont(new Font("Arial", Font.BOLD, 18));
++        panelTitulo.add(lblBienvenida);
++
++        // Usamos la cuadrícula 2x2 original
++        JPanel panelOpciones = new JPanel(new GridLayout(2, 2, 20, 20));
++        panelOpciones.setBackground(new Color(240, 240, 240));
++        panelOpciones.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
++
++        JPanel panelAdminUsuarios = crearPanel("Administrar Usuarios", "Administre usuarios");
++        panelOpciones.add(panelAdminUsuarios);
++
++        JPanel panelAdminProductos = crearPanel("Administrar Productos", "Administre productos");
++        JButton btnProductos = (JButton) panelAdminProductos.getComponent(0);
++        btnProductos.addActionListener(e -> {
++            this.dispose();
++            new FrmProducto().setVisible(true);
++        });
++        panelOpciones.add(panelAdminProductos);
++
++        // --- INICIO DE LA MODIFICACIÓN: Gestión de Compras ---
++
++        // 1. Reemplazamos el panel "Reportes" por "Gestion de Compras"
++        JPanel panelCompras = crearPanel("Gestion de Compras", "Administre pedidos y proveedores");
++        JButton btnCompras = (JButton) panelCompras.getComponent(0); // Obtenemos el botón
++
++        // 2. Conectamos el botón para abrir tu formulario (FrmCompra)
++        btnCompras.addActionListener(e -> {
++            this.dispose(); // Cierra el menú principal
++            new FrmCompra().setVisible(true); // Abre tu nueva ventana de compras
++        });
++
++        panelOpciones.add(panelCompras); // Añadimos el nuevo panel en la posición anterior de Reportes
++
++        // --- FIN DE LA MODIFICACIÓN ---
++
++        JPanel panelSalir = crearPanel("Salir", "Cerrar sesión");
++        JButton btnSalir = (JButton) panelSalir.getComponent(0);
++        btnSalir.addActionListener(e -> System.exit(0));
++        panelOpciones.add(panelSalir);
++
++        panelPrincipal.add(panelTitulo, BorderLayout.NORTH);
++        panelPrincipal.add(panelOpciones, BorderLayout.CENTER);
++
++        add(panelPrincipal);
++    }
++
++    private JPanel crearPanel(String titulo, String desc) {
++        JPanel panel = new JPanel(new BorderLayout(10, 10));
++        panel.setBackground(Color.WHITE);
++        panel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
++
++        JButton boton = new JButton(titulo);
++        boton.setFont(new Font("Arial", Font.BOLD, 14));
++        // Mantenemos el color azul original
++        boton.setBackground(new Color(41, 128, 185));
++        boton.setForeground(Color.WHITE);
++
++        JLabel lbl = new JLabel(desc);
++        lbl.setFont(new Font("Arial", Font.PLAIN, 11));
++
++        panel.add(boton, BorderLayout.CENTER);
++        panel.add(lbl, BorderLayout.SOUTH);
++        return panel;
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/service/ReporteService.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/service/ReporteService.java b/src/main/java/vallegrade/edu/pe/service/ReporteService.java
+new file mode 100644
+--- /dev/null	(date 1763845416000)
++++ b/src/main/java/vallegrade/edu/pe/service/ReporteService.java	(date 1763845416000)
+@@ -0,0 +1,364 @@
++package vallegrade.edu.pe.service;
++
++import vallegrade.edu.pe.model.Producto;
++
++// Imports de iText para PDF
++import com.itextpdf.text.Document;
++import com.itextpdf.text.DocumentException;
++import com.itextpdf.text.Element;
++import com.itextpdf.text.Font;
++import com.itextpdf.text.PageSize;
++import com.itextpdf.text.Paragraph;
++import com.itextpdf.text.Phrase;
++import com.itextpdf.text.BaseColor;
++import com.itextpdf.text.pdf.PdfPCell;
++import com.itextpdf.text.pdf.PdfPTable;
++import com.itextpdf.text.pdf.PdfWriter;
++
++// Imports de Apache POI para Word y Excel
++import org.apache.poi.xwpf.usermodel.*;
++import org.apache.poi.ss.usermodel.*;
++import org.apache.poi.xssf.usermodel.XSSFWorkbook;
++
++import java.io.FileOutputStream;
++import java.time.LocalDateTime;
++import java.time.format.DateTimeFormatter;
++import java.util.List;
++import java.awt.Desktop;
++import java.io.File;
++
++public class ReporteService {
++
++    private static final String RUTA_REPORTES = "reportes/";
++
++    public ReporteService() {
++        // Crear carpeta de reportes si no existe
++        File carpeta = new File(RUTA_REPORTES);
++        if (!carpeta.exists()) {
++            carpeta.mkdirs();
++        }
++    }
++
++    // ======================= GENERAR PDF =========================
++    public boolean generarReportePDF(List<Producto> productos) {
++        String nombreArchivo = RUTA_REPORTES + "Reporte_Productos_" + obtenerFechaHora() + ".pdf";
++
++        try {
++            Document document = new Document(PageSize.A4);
++            PdfWriter.getInstance(document, new FileOutputStream(nombreArchivo));
++            document.open();
++
++            // Título
++            Font fontTitulo = new Font(Font.FontFamily.HELVETICA, 18, Font.BOLD, BaseColor.DARK_GRAY);
++            Paragraph titulo = new Paragraph("REPORTE DE PRODUCTOS", fontTitulo);
++            titulo.setAlignment(Element.ALIGN_CENTER);
++            titulo.setSpacingAfter(20);
++            document.add(titulo);
++
++            // Fecha de generación
++            Font fontFecha = new Font(Font.FontFamily.HELVETICA, 10, Font.NORMAL, BaseColor.GRAY);
++            Paragraph fecha = new Paragraph("Fecha de generación: " + obtenerFechaHoraLegible(), fontFecha);
++            fecha.setAlignment(Element.ALIGN_RIGHT);
++            fecha.setSpacingAfter(20);
++            document.add(fecha);
++
++            // Crear tabla
++            PdfPTable table = new PdfPTable(4);
++            table.setWidthPercentage(100);
++            table.setSpacingBefore(10f);
++            table.setSpacingAfter(10f);
++
++            // Encabezados de la tabla
++            Font fontHeader = new Font(Font.FontFamily.HELVETICA, 12, Font.BOLD, BaseColor.WHITE);
++
++            PdfPCell cellId = new PdfPCell(new Phrase("ID", fontHeader));
++            PdfPCell cellNombre = new PdfPCell(new Phrase("Nombre", fontHeader));
++            PdfPCell cellPrecio = new PdfPCell(new Phrase("Precio", fontHeader));
++            PdfPCell cellStock = new PdfPCell(new Phrase("Stock", fontHeader));
++
++            // Estilo de encabezados
++            cellId.setBackgroundColor(BaseColor.DARK_GRAY);
++            cellNombre.setBackgroundColor(BaseColor.DARK_GRAY);
++            cellPrecio.setBackgroundColor(BaseColor.DARK_GRAY);
++            cellStock.setBackgroundColor(BaseColor.DARK_GRAY);
++
++            cellId.setHorizontalAlignment(Element.ALIGN_CENTER);
++            cellNombre.setHorizontalAlignment(Element.ALIGN_CENTER);
++            cellPrecio.setHorizontalAlignment(Element.ALIGN_CENTER);
++            cellStock.setHorizontalAlignment(Element.ALIGN_CENTER);
++
++            cellId.setPadding(8);
++            cellNombre.setPadding(8);
++            cellPrecio.setPadding(8);
++            cellStock.setPadding(8);
++
++            table.addCell(cellId);
++            table.addCell(cellNombre);
++            table.addCell(cellPrecio);
++            table.addCell(cellStock);
++
++            // Agregar datos
++            Font fontData = new Font(Font.FontFamily.HELVETICA, 10, Font.NORMAL);
++            for (Producto p : productos) {
++                PdfPCell celdaId = new PdfPCell(new Phrase(String.valueOf(p.getId()), fontData));
++                PdfPCell celdaNombre = new PdfPCell(new Phrase(p.getNombre(), fontData));
++                PdfPCell celdaPrecio = new PdfPCell(new Phrase(String.format("%.2f", p.getPrecio()), fontData));
++                PdfPCell celdaStock = new PdfPCell(new Phrase(String.valueOf(p.getStock()), fontData));
++
++                celdaId.setHorizontalAlignment(Element.ALIGN_CENTER);
++                celdaPrecio.setHorizontalAlignment(Element.ALIGN_RIGHT);
++                celdaStock.setHorizontalAlignment(Element.ALIGN_CENTER);
++
++                celdaId.setPadding(5);
++                celdaNombre.setPadding(5);
++                celdaPrecio.setPadding(5);
++                celdaStock.setPadding(5);
++
++                table.addCell(celdaId);
++                table.addCell(celdaNombre);
++                table.addCell(celdaPrecio);
++                table.addCell(celdaStock);
++            }
++
++            document.add(table);
++
++            // Total de productos
++            Paragraph total = new Paragraph("\nTotal de productos: " + productos.size(), fontFecha);
++            total.setAlignment(Element.ALIGN_RIGHT);
++            document.add(total);
++
++            document.close();
++
++            // Abrir el archivo automáticamente
++            abrirArchivo(nombreArchivo);
++            return true;
++
++        } catch (Exception e) {
++            e.printStackTrace();
++            return false;
++        }
++    }
++
++    // ======================= GENERAR DOC (WORD) =========================
++    public boolean generarReporteDOC(List<Producto> productos) {
++        String nombreArchivo = RUTA_REPORTES + "Reporte_Productos_" + obtenerFechaHora() + ".docx";
++
++        try {
++            XWPFDocument document = new XWPFDocument();
++
++            // Título
++            XWPFParagraph titulo = document.createParagraph();
++            titulo.setAlignment(ParagraphAlignment.CENTER);
++            XWPFRun runTitulo = titulo.createRun();
++            runTitulo.setText("REPORTE DE PRODUCTOS");
++            runTitulo.setBold(true);
++            runTitulo.setFontSize(18);
++            runTitulo.addBreak();
++
++            // Fecha
++            XWPFParagraph fecha = document.createParagraph();
++            fecha.setAlignment(ParagraphAlignment.RIGHT);
++            XWPFRun runFecha = fecha.createRun();
++            runFecha.setText("Fecha de generación: " + obtenerFechaHoraLegible());
++            runFecha.setFontSize(10);
++            runFecha.addBreak();
++
++            // Crear tabla
++            XWPFTable table = document.createTable();
++
++            // Encabezados
++            XWPFTableRow headerRow = table.getRow(0);
++            headerRow.getCell(0).setText("ID");
++            headerRow.addNewTableCell().setText("Nombre");
++            headerRow.addNewTableCell().setText("Precio");
++            headerRow.addNewTableCell().setText("Stock");
++
++            // Estilo de encabezados
++            for (XWPFTableCell cell : headerRow.getTableCells()) {
++                cell.setColor("2C3E50");
++                XWPFParagraph p = cell.getParagraphs().get(0);
++                p.setAlignment(ParagraphAlignment.CENTER);
++                XWPFRun r = p.getRuns().get(0);
++                r.setBold(true);
++                r.setColor("FFFFFF");
++            }
++
++            // Agregar datos
++            for (Producto p : productos) {
++                XWPFTableRow row = table.createRow();
++                row.getCell(0).setText(String.valueOf(p.getId()));
++                row.getCell(1).setText(p.getNombre());
++                row.getCell(2).setText(String.format("%.2f", p.getPrecio()));
++                row.getCell(3).setText(String.valueOf(p.getStock()));
++
++                // Centrar contenido
++                for (XWPFTableCell cell : row.getTableCells()) {
++                    XWPFParagraph para = cell.getParagraphs().get(0);
++                    para.setAlignment(ParagraphAlignment.CENTER);
++                }
++            }
++
++            // Total
++            XWPFParagraph total = document.createParagraph();
++            total.setAlignment(ParagraphAlignment.RIGHT);
++            XWPFRun runTotal = total.createRun();
++            runTotal.addBreak();
++            runTotal.setText("Total de productos: " + productos.size());
++            runTotal.setBold(true);
++
++            // Guardar archivo
++            FileOutputStream out = new FileOutputStream(nombreArchivo);
++            document.write(out);
++            out.close();
++            document.close();
++
++            // Abrir el archivo automáticamente
++            abrirArchivo(nombreArchivo);
++            return true;
++
++        } catch (Exception e) {
++            e.printStackTrace();
++            return false;
++        }
++    }
++
++    // ======================= GENERAR EXCEL =========================
++    public boolean generarReporteExcel(List<Producto> productos) {
++        String nombreArchivo = RUTA_REPORTES + "Reporte_Productos_" + obtenerFechaHora() + ".xlsx";
++
++        try {
++            Workbook workbook = new XSSFWorkbook();
++            Sheet sheet = workbook.createSheet("Productos");
++
++            // Estilo para el título
++            CellStyle estiloTitulo = workbook.createCellStyle();
++            org.apache.poi.ss.usermodel.Font fontTitulo = workbook.createFont();
++            fontTitulo.setBold(true);
++            fontTitulo.setFontHeightInPoints((short) 16);
++            estiloTitulo.setFont(fontTitulo);
++            estiloTitulo.setAlignment(HorizontalAlignment.CENTER);
++
++            // Estilo para encabezados
++            CellStyle estiloEncabezado = workbook.createCellStyle();
++            org.apache.poi.ss.usermodel.Font fontEncabezado = workbook.createFont();
++            fontEncabezado.setBold(true);
++            fontEncabezado.setColor(IndexedColors.WHITE.getIndex());
++            estiloEncabezado.setFont(fontEncabezado);
++            estiloEncabezado.setFillForegroundColor(IndexedColors.GREY_80_PERCENT.getIndex());
++            estiloEncabezado.setFillPattern(FillPatternType.SOLID_FOREGROUND);
++            estiloEncabezado.setAlignment(HorizontalAlignment.CENTER);
++            estiloEncabezado.setBorderBottom(BorderStyle.THIN);
++            estiloEncabezado.setBorderTop(BorderStyle.THIN);
++            estiloEncabezado.setBorderRight(BorderStyle.THIN);
++            estiloEncabezado.setBorderLeft(BorderStyle.THIN);
++
++            // Estilo para datos
++            CellStyle estiloDatos = workbook.createCellStyle();
++            estiloDatos.setBorderBottom(BorderStyle.THIN);
++            estiloDatos.setBorderTop(BorderStyle.THIN);
++            estiloDatos.setBorderRight(BorderStyle.THIN);
++            estiloDatos.setBorderLeft(BorderStyle.THIN);
++
++            // Estilo para números
++            CellStyle estiloNumeros = workbook.createCellStyle();
++            estiloNumeros.cloneStyleFrom(estiloDatos);
++            estiloNumeros.setAlignment(HorizontalAlignment.RIGHT);
++
++            // Título
++            Row rowTitulo = sheet.createRow(0);
++            Cell cellTitulo = rowTitulo.createCell(0);
++            cellTitulo.setCellValue("REPORTE DE PRODUCTOS");
++            cellTitulo.setCellStyle(estiloTitulo);
++            sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(0, 0, 0, 3));
++
++            // Fecha
++            Row rowFecha = sheet.createRow(1);
++            Cell cellFecha = rowFecha.createCell(0);
++            cellFecha.setCellValue("Fecha: " + obtenerFechaHoraLegible());
++            sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(1, 1, 0, 3));
++
++            // Encabezados
++            Row headerRow = sheet.createRow(3);
++            String[] encabezados = {"ID", "Nombre", "Precio", "Stock"};
++            for (int i = 0; i < encabezados.length; i++) {
++                Cell cell = headerRow.createCell(i);
++                cell.setCellValue(encabezados[i]);
++                cell.setCellStyle(estiloEncabezado);
++            }
++
++            // Datos
++            int rowNum = 4;
++            for (Producto p : productos) {
++                Row row = sheet.createRow(rowNum++);
++
++                Cell cellId = row.createCell(0);
++                cellId.setCellValue(p.getId());
++                cellId.setCellStyle(estiloDatos);
++
++                Cell cellNombre = row.createCell(1);
++                cellNombre.setCellValue(p.getNombre());
++                cellNombre.setCellStyle(estiloDatos);
++
++                Cell cellPrecio = row.createCell(2);
++                cellPrecio.setCellValue(p.getPrecio());
++                cellPrecio.setCellStyle(estiloNumeros);
++
++                Cell cellStock = row.createCell(3);
++                cellStock.setCellValue(p.getStock());
++                cellStock.setCellStyle(estiloDatos);
++            }
++
++            // Total
++            Row rowTotal = sheet.createRow(rowNum + 1);
++            Cell cellTotal = rowTotal.createCell(0);
++            cellTotal.setCellValue("Total de productos: " + productos.size());
++            org.apache.poi.ss.usermodel.Font fontTotal = workbook.createFont();
++            fontTotal.setBold(true);
++            CellStyle estiloTotal = workbook.createCellStyle();
++            estiloTotal.setFont(fontTotal);
++            cellTotal.setCellStyle(estiloTotal);
++
++            // Ajustar ancho de columnas
++            for (int i = 0; i < 4; i++) {
++                sheet.autoSizeColumn(i);
++            }
++
++            // Guardar archivo
++            FileOutputStream fileOut = new FileOutputStream(nombreArchivo);
++            workbook.write(fileOut);
++            fileOut.close();
++            workbook.close();
++
++            // Abrir el archivo automáticamente
++            abrirArchivo(nombreArchivo);
++            return true;
++
++        } catch (Exception e) {
++            e.printStackTrace();
++            return false;
++        }
++    }
++
++    // ======================= MÉTODOS AUXILIARES =========================
++
++    private String obtenerFechaHora() {
++        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
++        return LocalDateTime.now().format(formatter);
++    }
++
++    private String obtenerFechaHoraLegible() {
++        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
++        return LocalDateTime.now().format(formatter);
++    }
++
++    private void abrirArchivo(String rutaArchivo) {
++        try {
++            File archivo = new File(rutaArchivo);
++            if (archivo.exists()) {
++                Desktop.getDesktop().open(archivo);
++            }
++        } catch (Exception e) {
++            System.out.println("No se pudo abrir el archivo automáticamente: " + e.getMessage());
++        }
++    }
++}
+\ No newline at end of file
+Index: src/main/java/vallegrade/edu/pe/model/ProductoDAO.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package vallegrade.edu.pe.dao;\r\n\r\nimport vallegrade.edu.pe.model.Producto;\r\nimport vallegrade.edu.pe.database.ConexionBD;\r\n\r\nimport java.sql.*;\r\nimport java.util.ArrayList;\r\nimport java.util.List;\r\n\r\npublic class ProductoDAO {\r\n\r\n    public List<Producto> listar() {\r\n        List<Producto> lista = new ArrayList<>();\r\n        String sql = \"SELECT * FROM producto\";\r\n\r\n        try (Connection con = ConexionBD.getConexion();\r\n             Statement st = con.createStatement();\r\n             ResultSet rs = st.executeQuery(sql)) {\r\n\r\n            while (rs.next()) {\r\n                Producto p = new Producto(\r\n                        rs.getInt(\"id\"),\r\n                        rs.getString(\"nombre\"),\r\n                        rs.getDouble(\"precio\"),\r\n                        rs.getInt(\"stock\")\r\n                );\r\n                lista.add(p);\r\n            }\r\n\r\n        } catch (Exception e) {\r\n            System.out.println(\"Error en listar(): \" + e.getMessage());\r\n        }\r\n        return lista;\r\n    }\r\n\r\n    public boolean agregar(Producto p) {\r\n        String sql = \"INSERT INTO producto(nombre, precio, stock) VALUES(?, ?, ?)\";\r\n        try (Connection con = ConexionBD.getConexion();\r\n             PreparedStatement ps = con.prepareStatement(sql)) {\r\n\r\n            ps.setString(1, p.getNombre());\r\n            ps.setDouble(2, p.getPrecio());\r\n            ps.setInt(3, p.getStock());\r\n\r\n            return ps.executeUpdate() > 0;\r\n        } catch (Exception e) {\r\n            System.out.println(\"Error en agregar(): \" + e.getMessage());\r\n        }\r\n        return false;\r\n    }\r\n\r\n    public Producto buscarPorId(int id) {\r\n        String sql = \"SELECT * FROM producto WHERE id = ?\";\r\n        try (Connection con = ConexionBD.getConexion();\r\n             PreparedStatement ps = con.prepareStatement(sql)) {\r\n\r\n            ps.setInt(1, id);\r\n            ResultSet rs = ps.executeQuery();\r\n\r\n            if (rs.next()) {\r\n                return new Producto(\r\n                        rs.getInt(\"id\"),\r\n                        rs.getString(\"nombre\"),\r\n                        rs.getDouble(\"precio\"),\r\n                        rs.getInt(\"stock\")\r\n                );\r\n            }\r\n\r\n        } catch (Exception e) {\r\n            System.out.println(\"Error en buscarPorId(): \" + e.getMessage());\r\n        }\r\n        return null;\r\n    }\r\n\r\n    public boolean actualizar(Producto p) {\r\n        String sql = \"UPDATE producto SET nombre=?, precio=?, stock=? WHERE id=?\";\r\n        try (Connection con = ConexionBD.getConexion();\r\n             PreparedStatement ps = con.prepareStatement(sql)) {\r\n\r\n            ps.setString(1, p.getNombre());\r\n            ps.setDouble(2, p.getPrecio());\r\n            ps.setInt(3, p.getStock());\r\n            ps.setInt(4, p.getId());\r\n\r\n            return ps.executeUpdate() > 0;\r\n        } catch (Exception e) {\r\n            System.out.println(\"Error en actualizar(): \" + e.getMessage());\r\n        }\r\n        return false;\r\n    }\r\n\r\n    public boolean eliminar(int id) {\r\n        String sql = \"DELETE FROM producto WHERE id=?\";\r\n        try (Connection con = ConexionBD.getConexion();\r\n             PreparedStatement ps = con.prepareStatement(sql)) {\r\n\r\n            ps.setInt(1, id);\r\n            return ps.executeUpdate() > 0;\r\n        } catch (Exception e) {\r\n            System.out.println(\"Error en eliminar(): \" + e.getMessage());\r\n        }\r\n        return false;\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java b/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java
+--- a/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/src/main/java/vallegrade/edu/pe/model/ProductoDAO.java	(date 1763845188000)
+@@ -1,4 +1,4 @@
+-package vallegrade.edu.pe.dao;
++package vallegrade.edu.pe.model;
+ 
+ import vallegrade.edu.pe.model.Producto;
+ import vallegrade.edu.pe.database.ConexionBD;
+Index: src/main/java/vallegrade/edu/pe/controller/ProductoController.java
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package vallegrade.edu.pe.controller;\r\n\r\nimport vallegrade.edu.pe.model.Producto;\r\nimport vallegrade.edu.pe.view.FrmProducto;\r\nimport vallegrade.edu.pe.dao.ProductoDAO;\r\n\r\nimport javax.swing.*;\r\nimport java.awt.event.ActionEvent;\r\nimport java.awt.event.ActionListener;\r\nimport java.util.List;\r\n\r\npublic class ProductoController implements ActionListener {\r\n\r\n    private FrmProducto vista;\r\n    private ProductoDAO dao;\r\n\r\n    public ProductoController(FrmProducto vista) {\r\n        this.vista = vista;\r\n        this.dao = new ProductoDAO();\r\n\r\n        // Registrar listeners de botones\r\n        this.vista.btnAgregar.addActionListener(this);\r\n        this.vista.btnModificar.addActionListener(this);\r\n        this.vista.btnActualizar.addActionListener(this);\r\n        this.vista.btnEliminar.addActionListener(this);\r\n        this.vista.btnLimpiar.addActionListener(this);\r\n\r\n        // Mostrar productos al iniciar\r\n        listarProductos();\r\n    }\r\n\r\n    @Override\r\n    public void actionPerformed(ActionEvent e) {\r\n        Object src = e.getSource();\r\n\r\n        if (src == vista.btnAgregar) {\r\n            agregarProducto();\r\n        } else if (src == vista.btnModificar) {\r\n            cargarProductoSeleccionado();\r\n        } else if (src == vista.btnActualizar) {\r\n            actualizarProducto();\r\n        } else if (src == vista.btnEliminar) {\r\n            eliminarProducto();\r\n        } else if (src == vista.btnLimpiar) {\r\n            vista.limpiarCampos();\r\n        }\r\n    }\r\n\r\n    // ======================= MÉTODOS =========================\r\n\r\n    private void listarProductos() {\r\n        List<Producto> lista = dao.listar();\r\n        vista.mostrarProductos(lista);\r\n    }\r\n\r\n    private void agregarProducto() {\r\n        Producto p = vista.obtenerDatosFormulario();\r\n        if (p != null) {\r\n            boolean ok = dao.agregar(p);\r\n            if (ok) {\r\n                vista.mostrarMensaje(\"✅ Producto agregado correctamente\");\r\n                listarProductos();\r\n                vista.limpiarCampos();\r\n            } else {\r\n                vista.mostrarError(\"❌ Error al agregar producto\");\r\n            }\r\n        }\r\n    }\r\n\r\n    private void cargarProductoSeleccionado() {\r\n        int id = vista.obtenerIdSeleccionado();\r\n        if (id == -1) {\r\n            vista.mostrarError(\"Seleccione un producto de la tabla para modificar\");\r\n            return;\r\n        }\r\n        Producto p = dao.buscarPorId(id);\r\n        if (p != null) {\r\n            vista.txtId.setText(String.valueOf(p.getId()));\r\n            vista.txtNombre.setText(p.getNombre());\r\n            vista.txtPrecio.setText(String.valueOf(p.getPrecio()));\r\n            vista.txtStock.setText(String.valueOf(p.getStock()));\r\n        } else {\r\n            vista.mostrarError(\"No se encontró el producto seleccionado\");\r\n        }\r\n    }\r\n\r\n    private void actualizarProducto() {\r\n        // Verificar que haya un producto seleccionado en la tabla\r\n        int filaSeleccionada = vista.tabla.getSelectedRow();\r\n        if (filaSeleccionada == -1) {\r\n            listarProductos(); // \uD83D\uDD04 Recargar tabla por si la BD cambió externamente\r\n            vista.mostrarError(\"⚠\uFE0F Seleccione un producto de la tabla para actualizar\");\r\n            return;\r\n        }\r\n\r\n        Producto p = vista.obtenerDatosFormulario();\r\n        if (p != null) {\r\n            try {\r\n                int id = Integer.parseInt(vista.txtId.getText().trim());\r\n                p.setId(id);  // ✅ Asignar el ID correcto al producto\r\n            } catch (NumberFormatException ex) {\r\n                vista.mostrarError(\"❌ ID inválido para actualizar\");\r\n                return;\r\n            }\r\n\r\n            boolean ok = dao.actualizar(p);\r\n            if (ok) {\r\n                vista.mostrarMensaje(\"✅ Producto actualizado correctamente\");\r\n                listarProductos();   // \uD83D\uDD04 Refrescar tabla después de actualizar\r\n                vista.limpiarCampos();\r\n            } else {\r\n                vista.mostrarError(\"❌ Error al actualizar producto\");\r\n            }\r\n        }\r\n    }\r\n\r\n\r\n\r\n    private void eliminarProducto() {\r\n        int id = vista.obtenerIdSeleccionado();\r\n        if (id == -1) {\r\n            vista.mostrarError(\"Seleccione un producto de la tabla para eliminar\");\r\n            return;\r\n        }\r\n\r\n        boolean confirmar = vista.confirmarAccion(\"¿Seguro que desea eliminar este producto?\");\r\n        if (confirmar) {\r\n            boolean ok = dao.eliminar(id);\r\n            if (ok) {\r\n                vista.mostrarMensaje(\"✅ Producto eliminado correctamente\");\r\n                listarProductos();\r\n                vista.limpiarCampos();\r\n            } else {\r\n                vista.mostrarError(\"❌ Error al eliminar producto\");\r\n            }\r\n        }\r\n    }\r\n}\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/src/main/java/vallegrade/edu/pe/controller/ProductoController.java b/src/main/java/vallegrade/edu/pe/controller/ProductoController.java
+--- a/src/main/java/vallegrade/edu/pe/controller/ProductoController.java	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/src/main/java/vallegrade/edu/pe/controller/ProductoController.java	(date 1764545264000)
+@@ -2,7 +2,8 @@
+ 
+ import vallegrade.edu.pe.model.Producto;
+ import vallegrade.edu.pe.view.FrmProducto;
+-import vallegrade.edu.pe.dao.ProductoDAO;
++import vallegrade.edu.pe.model.ProductoDAO;
++import vallegrade.edu.pe.service.ReporteService;
+ 
+ import javax.swing.*;
+ import java.awt.event.ActionEvent;
+@@ -13,10 +14,12 @@
+ 
+     private FrmProducto vista;
+     private ProductoDAO dao;
++    private ReporteService reporteService;
+ 
+     public ProductoController(FrmProducto vista) {
+         this.vista = vista;
+         this.dao = new ProductoDAO();
++        this.reporteService = new ReporteService();
+ 
+         // Registrar listeners de botones
+         this.vista.btnAgregar.addActionListener(this);
+@@ -25,6 +28,11 @@
+         this.vista.btnEliminar.addActionListener(this);
+         this.vista.btnLimpiar.addActionListener(this);
+ 
++        // Registrar listeners de botones de reportes
++        this.vista.btnGenerarPDF.addActionListener(this);
++        this.vista.btnGenerarDOC.addActionListener(this);
++        this.vista.btnGenerarExcel.addActionListener(this);
++
+         // Mostrar productos al iniciar
+         listarProductos();
+     }
+@@ -43,6 +51,12 @@
+             eliminarProducto();
+         } else if (src == vista.btnLimpiar) {
+             vista.limpiarCampos();
++        } else if (src == vista.btnGenerarPDF) {
++            generarReportePDF();
++        } else if (src == vista.btnGenerarDOC) {
++            generarReporteDOC();
++        } else if (src == vista.btnGenerarExcel) {
++            generarReporteExcel();
+         }
+     }
+ 
+@@ -114,8 +128,6 @@
+         }
+     }
+ 
+-
+-
+     private void eliminarProducto() {
+         int id = vista.obtenerIdSeleccionado();
+         if (id == -1) {
+@@ -135,4 +147,63 @@
+             }
+         }
+     }
+-}
++
++    // ======================= MÉTODOS DE REPORTES =========================
++
++    private void generarReportePDF() {
++        try {
++            List<Producto> productos = dao.listar();
++            if (productos.isEmpty()) {
++                vista.mostrarError("⚠️ No hay productos para generar el reporte");
++                return;
++            }
++
++            boolean ok = reporteService.generarReportePDF(productos);
++            if (ok) {
++                vista.mostrarMensaje("✅ Reporte PDF generado exitosamente");
++            } else {
++                vista.mostrarError("❌ Error al generar el reporte PDF");
++            }
++        } catch (Exception ex) {
++            vista.mostrarError("❌ Error al generar PDF: " + ex.getMessage());
++        }
++    }
++
++    private void generarReporteDOC() {
++        try {
++            List<Producto> productos = dao.listar();
++            if (productos.isEmpty()) {
++                vista.mostrarError("⚠️ No hay productos para generar el reporte");
++                return;
++            }
++
++            boolean ok = reporteService.generarReporteDOC(productos);
++            if (ok) {
++                vista.mostrarMensaje("✅ Reporte DOC generado exitosamente");
++            } else {
++                vista.mostrarError("❌ Error al generar el reporte DOC");
++            }
++        } catch (Exception ex) {
++            vista.mostrarError("❌ Error al generar DOC: " + ex.getMessage());
++        }
++    }
++
++    private void generarReporteExcel() {
++        try {
++            List<Producto> productos = dao.listar();
++            if (productos.isEmpty()) {
++                vista.mostrarError("⚠️ No hay productos para generar el reporte");
++                return;
++            }
++
++            boolean ok = reporteService.generarReporteExcel(productos);
++            if (ok) {
++                vista.mostrarMensaje("✅ Reporte Excel generado exitosamente");
++            } else {
++                vista.mostrarError("❌ Error al generar el reporte Excel");
++            }
++        } catch (Exception ex) {
++            vista.mostrarError("❌ Error al generar Excel: " + ex.getMessage());
++        }
++    }
++}
+\ No newline at end of file
+Index: pom.xml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\"\r\n         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\r\n         xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd\">\r\n    <modelVersion>4.0.0</modelVersion>\r\n\r\n    <groupId>vallegrade.edu.pe</groupId>\r\n    <artifactId>TaskApp</artifactId>\r\n    <version>1.0-SNAPSHOT</version>\r\n\r\n    <properties>\r\n        <maven.compiler.source>17</maven.compiler.source>\r\n        <maven.compiler.target>17</maven.compiler.target>\r\n        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>\r\n    </properties>\r\n\r\n    <dependencies>\r\n        <dependency>\r\n            <groupId>mysql</groupId>\r\n            <artifactId>mysql-connector-java</artifactId>\r\n            <version>8.0.32</version>\r\n        </dependency>\r\n\r\n    </dependencies>\r\n\r\n\r\n</project>\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/pom.xml b/pom.xml
+--- a/pom.xml	(revision 3e3923ddb30e0be93c5155b35c869f8bcda07b52)
++++ b/pom.xml	(date 1763844540000)
+@@ -15,13 +15,34 @@
+     </properties>
+ 
+     <dependencies>
++        <!-- MySQL Connector -->
+         <dependency>
+             <groupId>mysql</groupId>
+             <artifactId>mysql-connector-java</artifactId>
+-            <version>8.0.32</version>
++            <version>8.0.33</version>
++        </dependency>
++
++        <!-- iText para PDF - VERSIÓN CORRECTA -->
++        <dependency>
++            <groupId>com.itextpdf</groupId>
++            <artifactId>itextpdf</artifactId>
++            <version>5.5.13.3</version>
++        </dependency>
++
++        <!-- Apache POI Core -->
++        <dependency>
++            <groupId>org.apache.poi</groupId>
++            <artifactId>poi</artifactId>
++            <version>5.2.2</version>
++        </dependency>
++
++        <!-- Apache POI OOXML -->
++        <dependency>
++            <groupId>org.apache.poi</groupId>
++            <artifactId>poi-ooxml</artifactId>
++            <version>5.2.2</version>
+         </dependency>
+ 
+     </dependencies>
+ 
+-
+-</project>
++</project>
+\ No newline at end of file
